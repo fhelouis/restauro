@@ -696,7 +696,7 @@ static std::string infos() {
 void handle(const JsonValue& c) {
     const std::string cmd = c.string("cmd");
     if (cmd == "hello") {
-        emit(std::string("{\"type\":\"hello\",\"version\":\"1.4.0\",\"yamnet\":") + (findYamnetModel(exe_).empty() ? "false" : "true") +
+        emit(std::string("{\"type\":\"hello\",\"version\":\"1.4.1\",\"yamnet\":") + (findYamnetModel(exe_).empty() ? "false" : "true") +
              ",\"params\":" + paramInfosJson() + "}");
     } else if (cmd == "open") {
         if (S.busy.load()) { error("still working", cmd); return; }

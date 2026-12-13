@@ -790,15 +790,57 @@ async function emailGate(msg) {
   inp.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') btn.onclick(); });
   setTimeout(() => inp.focus(), 60);
 }
+// Sostegno (solo nell'app: nella DAW la finestra la mostra il plugin, ui/about.js). Stessi importi, stesso testo e stesso file del plugin.
+const PRICE = 20, PRICE_ALL = 30, NAG_S = 8;
+let SUP = null;
+const donate = amount => API.openUrl('https://www.paypal.com/cgi-bin/webscr?cmd=_donations&business=' + encodeURIComponent('midsideaps' + '@' + 'gmail.com') + '&currency_code=EUR'
+  + (amount ? '&amount=' + amount : '') + '&item_number=restauro&item_name=' + encodeURIComponent('Donation to MID SIDE APS for the RESTAURO project' + (SUP && SUP.email ? ' - ' + SUP.email : ''))
+  + (SUP && SUP.email ? '&custom=' + encodeURIComponent(SUP.email) : '') + '&notify_url=' + encodeURIComponent('https://script.google.com/macros/s/AKfycbzcNs9qtD67_cmCjNOPdhsZIZLbBZHByu_RTJFM9QLEScBsRMWdf1kpXIr1FefgTRA/exec?ipn=1'));
+const supText = () => SUP && SUP.owner ? T('★ Licensed to the author', "★ Licenza dell'autore") : SUP && SUP.licensed ? '♥ ' + (SUP.label || T('Supporter — thank you!', 'Sostenitore — grazie!'))
+  : T('✓ Free · works completely (8-second wait at each start)', '✓ Gratuito · funziona completamente (attesa di 8 secondi a ogni avvio)');
+async function support() {
+  if (!API || PLUGIN || !API.supporter) return;
+  SUP = await API.supporter();
+  if (SUP.licensed || !(await API.nag())) return;
+  const o = el('div', 'ovl keep nag'), p = el('div', 'panel'); p.style.maxWidth = '560px';
+  p.innerHTML = `<h2><img src="r.svg" alt="">${T('Thank you for using RESTAURO', 'Grazie per usare RESTAURO')}</h2>
+    <p>${T('RESTAURO is free and open source (AGPL-3.0). If it helps your work, support it with a donation to MID SIDE APS, the association that funds Feliciano Chiriaco Plugins.', "RESTAURO è libero e open source (AGPL-3.0). Se ti aiuta nel lavoro, sostienilo con una donazione a MID SIDE APS, l'associazione che finanzia Feliciano Chiriaco Plugins.")}</p>
+    <p><b>${T(`Suggested donation: ${PRICE} €.`, `Donazione suggerita: ${PRICE} €.`)}</b> ${T(`All FCP software (VIXER, FLUID, PRECISION, RESTAURO and the others): ${PRICE_ALL} € in all.`, `Tutti i software FCP (VIXER, FLUID, PRECISION, RESTAURO e gli altri): ${PRICE_ALL} € in tutto.`)}</p>
+    <p>${T("RESTAURO works completely. If you haven't donated, this window only asks you to wait 8 seconds each time you open the app.", "RESTAURO funziona completamente. Se non hai donato, questa finestra ti chiede solo di aspettare 8 secondi ogni volta che apri l'app.")}</p>
+    <div class="acts"><button class="assist" id="nD">♥ ${PRICE} € · RESTAURO</button><button class="tb" id="nA">♥ ${PRICE_ALL} € · ${T('ALL FCP', 'TUTTO FCP')}</button><button class="tb" id="nO">${T('ANOTHER AMOUNT', 'ALTRO IMPORTO')}</button><button class="tb" id="nGo" disabled>${NAG_S}</button></div>
+    <p class="nfoot">${T(`With a donation of at least ${PRICE} € (same email you enter in the information window) this window no longer appears.`, `Con una donazione di almeno ${PRICE} € (con la stessa email che inserisci in Informazioni) questa finestra non compare più.`)} <a id="nL">${T('Already donated?', 'Hai già donato?')}</a></p>`;
+  o.append(p); $('#app').append(o);
+  o.tabIndex = -1; o.addEventListener('keydown', e => e.stopPropagation()); o.focus();
+  const go = p.querySelector('#nGo'); let n = NAG_S;
+  p.querySelector('#nD').onclick = () => donate(PRICE); p.querySelector('#nA').onclick = () => donate(PRICE_ALL); p.querySelector('#nO').onclick = () => donate();
+  p.querySelector('#nL').onclick = () => { o.remove(); about(); }; go.onclick = () => o.remove();
+  const t = setInterval(() => { if (--n > 0) { go.textContent = n; return; } clearInterval(t); go.disabled = false; go.textContent = T('CONTINUE', 'CONTINUA'); go.focus(); }, 1000);
+}
 async function about() {
   closeOvl();
-  const i = API ? await API.info() : { version: 'demo' };
+  const i = API ? await API.info() : { version: 'demo' }, sup = API && !PLUGIN && API.supporter;
+  if (sup && !SUP) SUP = await API.supporter();
+  const a = sup ? await API.account() : null;
   const o = el('div', 'ovl'), p = el('div', 'panel'); p.style.maxWidth = '480px';
   p.innerHTML = `<h2><img src="r.svg" alt="">RESTAURO</h2><p>Audio restoration editor, version ${esc(i.version)}.<br>Part of the FCP RESTAURO suite: the editor, plus every module as a plug-in for your DAW.</p>
-    <p>Free and open source (AGPL-3.0). Copyright © 2026 Feliciano Chiriaco.<br>Sound recognition: YAMNet, © Google, Apache 2.0.</p>
-    <div class="acts"><button class="tb" id="aW">WEBSITE</button><button class="tb" id="aX">CLOSE</button></div>`;
+    <p>Free and open source (AGPL-3.0). Copyright © 2026 Feliciano Chiriaco.<br>Sound recognition: YAMNet, © Google, Apache 2.0.<br>Voice separation: Demucs, © Meta Platforms, MIT.</p>
+    ${sup ? `<p id="aS">${esc(supText())}</p><div class="row email"><input type="email" id="aE" placeholder="${T('Email of your donation', 'Email della tua donazione')}" value="${esc(SUP.email || (a && a.email) || '')}"><button class="tb" id="aC">${T('CHECK', 'CONTROLLA')}</button><button class="tb" id="aD">♥ ${PRICE} €</button></div><div class="msg" id="aM"></div>` : ''}
+    <div class="acts"><button class="tb" id="aP">${T('MANUAL (PDF)', 'MANUALE (PDF)')}</button><button class="tb" id="aW">WEBSITE</button><button class="tb" id="aX">CLOSE</button></div>`;
   o.append(p); $('#app').append(o); o.addEventListener('mousedown', e => { if (e.target === o) closeOvl(); });
   p.querySelector('#aX').onclick = closeOvl; p.querySelector('#aW').onclick = () => API && API.openUrl('https://felicianochiriaco.it');
+  p.querySelector('#aP').onclick = () => API && API.openUrl('https://felicianochiriaco.it/doc/' + T('FCP-RESTAURO_Manual.pdf', 'FCP-RESTAURO_Manuale.pdf'));
+  if (!sup) return;
+  const inp = p.querySelector('#aE'), chk = p.querySelector('#aC'), m = p.querySelector('#aM'), say = (t, bad) => { m.className = 'msg' + (bad ? ' bad' : ''); m.textContent = t; };
+  p.querySelector('#aD').onclick = () => donate(PRICE);
+  chk.onclick = async () => {
+    const e = inp.value.trim().toLowerCase();
+    if (!EMAIL_RE.test(e)) return say(T('Invalid email address.', 'Indirizzo email non valido.'), true);
+    chk.disabled = true; say(T('Checking…', 'Controllo…')); const r = await API.supporter(e); chk.disabled = false; SUP = r; p.querySelector('#aS').textContent = supText();
+    if (!r.reply) say(T('An internet connection is needed to check the donation (once).', 'Serve una connessione a internet per controllare la donazione (una volta sola).'), true);
+    else if (r.owner || r.found) say(T('♥ Thank you! The support window will not appear any more.', '♥ Grazie! La finestra di sostegno non comparirà più.'));
+    else say(T('No donation found yet for this email: PayPal can take a few minutes. Donated with another email? Write to Feliciano.', "Nessuna donazione trovata per questa email: PayPal può impiegare qualche minuto. Hai donato con un'altra email? Scrivi a Feliciano."), true);
+  };
+  inp.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') chk.onclick(); else if (e.key === 'Escape') closeOvl(); });
 }
 
 function onHost(ev) { if (window.PLUGINUI) PLUGINUI.host(ev); }  // dentro la DAW: plugin.js
@@ -875,6 +917,7 @@ async function setup() {
     await emailGate();
     activate(await newDoc());
     if (window.PLUGINUI) { PLUGINUI.start(); applyLang(); }
+    support().catch(() => {});
     const i = await API.info(); if (i && i.pending) for (const f of [].concat(i.pending)) await load(f);
   } else activate(await newDoc());
 }

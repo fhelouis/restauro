@@ -95,5 +95,45 @@ async function registerSaved(dir, { version, fetch, timeoutMs = 5000 } = {}) {
   return r;
 }
 
-module.exports = { DEFAULT_URL, registerUrl, normalize, validEmail, sharedDir, accountFile, load, save, newDeviceId, ensureDevice,
+// Sostegno: stesso file (license.json) e stesse regole del plugin (ui/about.js). Si scrivono solo le risposte positive:
+// senza rete, o se il server non risponde, chi era gia' riconosciuto resta riconosciuto.
+const OWNER_H = 'b4addd78e48686c38d096d9bbe0eb2fe59643d9ff2ea73c2535a062d78a8405c';  // impronta dell'email dell'autore
+const licenseFile = dir => path.join(dir, 'license.json');
+const isOwner = e => crypto.createHash('sha256').update(normalize(e)).digest('hex') === OWNER_H;
+function loadLicense(dir) {
+  try {
+    const j = JSON.parse(fs.readFileSync(licenseFile(dir), 'utf8')), owner = isOwner(j.email);
+    return { email: normalize(j.email), licensed: j.licensed === true || owner, label: typeof j.label === 'string' ? j.label : '', owner };
+  } catch (e) { return { email: '', licensed: false, label: '', owner: false }; }
+}
+function saveLicense(dir, l) {
+  try {
+    fs.mkdirSync(dir, { recursive: true });
+    const f = licenseFile(dir), tmp = f + '.tmp';
+    fs.writeFileSync(tmp, JSON.stringify({ ...l, checked: new Date().toISOString() }));
+    fs.renameSync(tmp, f);
+  } catch (e) {}
+  return l;
+}
+// { email, licensed, label, owner, reply }: reply false = il server non ha risposto. Con raw si controlla quell'email anche se
+// c'e' gia' un sostegno salvato ("Check" in Informazioni); senza, l'email dell'account.
+async function supporter(dir, raw, { version, fetch = globalThis.fetch, timeoutMs = 4000 } = {}) {
+  const cur = loadLicense(dir);
+  if (!raw && (cur.owner || (cur.licensed && cur.label))) return { ...cur, reply: true };
+  const email = normalize(raw || (cur.licensed && cur.email) || load(dir).email);
+  if (!validEmail(email)) return { ...cur, reply: true };
+  if (isOwner(email)) return { ...saveLicense(dir, { email, licensed: true, label: '', owner: true }), reply: true };
+  let t = null, j = null;
+  try {
+    const ctrl = new AbortController(); t = setTimeout(() => ctrl.abort(), timeoutMs);
+    const r = await fetch(registerUrl(), { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, signal: ctrl.signal,
+      body: JSON.stringify({ action: 'status', email, product: 'restauro', version: 'RESTAURO ' + version }) });
+    j = JSON.parse(await r.text());
+  } catch (e) {} finally { clearTimeout(t); }
+  if (!j || typeof j !== 'object') return { ...cur, reply: false };
+  if (!(j.ok && (j.donor || (Array.isArray(j.products) && j.products.includes('restauro'))))) return { ...cur, reply: true, found: false };
+  return { ...saveLicense(dir, { email, licensed: true, label: String(j.label || '').replace(/[^A-Za-z0-9 ,-]/g, '').slice(0, 90), owner: false }), reply: true, found: true };
+}
+
+module.exports = { licenseFile, isOwner, loadLicense, saveLicense, supporter, DEFAULT_URL, registerUrl, normalize, validEmail, sharedDir, accountFile, load, save, newDeviceId, ensureDevice,
   osTag, prefsLang, registerBody, parseReply, post, submit, registerSaved };

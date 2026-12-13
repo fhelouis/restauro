@@ -130,6 +130,10 @@ ipcMain.handle('rs-account-set', async (e, email, lang) => {
   if (r.ok) accountOk = true;
   return r;
 });
+// finestra di sostegno: una volta per ogni avvio dell'app, anche con piu' finestre; mai nella prova automatica
+let nagShown = false;
+ipcMain.handle('rs-supporter', (e, email) => account.supporter(sharedDir(), email, { version: accountVersion(), fetch: netFetch, timeoutMs: email ? 10000 : 4000 }));
+ipcMain.handle('rs-nag', () => { if (nagShown || SELFTEST) return false; return nagShown = true; });
 function registerAtStart() {
   adoptOtherEmail();
   accountOk = account.validEmail(account.load(sharedDir()).email);

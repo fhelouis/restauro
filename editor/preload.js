@@ -20,5 +20,7 @@ contextBridge.exposeInMainWorld('restauro', {
   onEvent: fn => ipcRenderer.on('rs-event', (e, ev, id) => fn(ev, id)),
   openUrl: u => ipcRenderer.invoke('rs-open-url', u),
   account: () => ipcRenderer.invoke('rs-account-get'),
-  setAccount: (email, lang) => ipcRenderer.invoke('rs-account-set', email, lang)
+  setAccount: (email, lang) => ipcRenderer.invoke('rs-account-set', email, lang),
+  supporter: email => ipcRenderer.invoke('rs-supporter', email),
+  nag: () => ipcRenderer.invoke('rs-nag')
 });

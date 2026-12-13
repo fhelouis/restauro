@@ -14,7 +14,7 @@ const MINI = ['noise', 'hum', 'mouth', 'ess', 'plosive', 'reverb', 'breath', 'le
 // ponte finto per la pagina dentro la DAW (plugin.js) e per i moduli staccati (mini.js)
 fs.writeFileSync(path.join(tmp, 'daw.js'), `
   window.restauro = { editor: { send: c => { if (window.__send) window.__send(c); return Promise.resolve(true); }, onEvent: fn => { window.__on = fn; }, save: () => {} },
-    account: async () => ({ valid: true }), setAccount: async () => ({ ok: true }), info: async () => ({ version: '1.4.0' }),
+    account: async () => ({ valid: true }), setAccount: async () => ({ ok: true }), info: async () => ({ version: '1.4.1' }),
     store: async n => n === 'lang' ? localStorage.getItem('restauro.lang') : null, storeSet: () => {}, openUrl: () => {} };`);
 fs.writeFileSync(path.join(tmp, 'mini.js'), `
   let on = null, t = 0;

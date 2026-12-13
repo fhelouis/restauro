@@ -151,5 +151,5 @@ plugin-test: $(BUILD)/plugin_test
 
 # installer .pkg (Apple Silicon e Intel) con plugin, leggimi e FCP Factory
 .PHONY: pkg
-pkg: plugins
+pkg: plugins editor-app
 	installer/build-pkg.sh $(shell sed -n 's/.*kRestauroVersion = "\([^"]*\)".*/\1/p' plugin/core/RestauroCore.h)
