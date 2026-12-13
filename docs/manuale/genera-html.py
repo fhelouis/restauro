@@ -45,8 +45,8 @@ GROUPS = [
    ('Find Alike', 'select one cough or beep and every similar sound gets selected', 'seleziona un colpo di tosse o un bip e si selezionano tutti quelli uguali')]),
 ]
 def modules(k, head): return ''.join(f'<h3>{g}</h3>' + table([(m[0], m[k]) for m in l], head) for g, l in GROUPS)
-MACPKG = ('<code>FCP-RESTAURO-1.4.1-AppleSilicon.pkg</code>', '<code>FCP-RESTAURO-1.4.1-Intel.pkg</code>')
-WIN, LIN = '<code>FCP-RESTAURO-1.4.1-Windows-x64-setup.exe</code>', '<code>FCP-RESTAURO-1.4.1-Linux-x64.tar.gz</code>'
+MACPKG = ('<code>FCP-RESTAURO-1.4.2-AppleSilicon.pkg</code>', '<code>FCP-RESTAURO-1.4.2-Intel.pkg</code>')
+WIN, LIN = '<code>FCP-RESTAURO-1.4.2-Windows-x64-setup.exe</code>', '<code>FCP-RESTAURO-1.4.2-Linux-x64.tar.gz</code>'
 
 IT = dict(
  lang='it', title='Manuale', sub='Restauro audio con un assistente · app, editor dentro la DAW e moduli AU / VST3',

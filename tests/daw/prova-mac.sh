@@ -1,7 +1,7 @@
 #!/bin/bash
 # FCP RESTAURO: installa i plugin nel Mac, li fa validare da macOS (auval) e li prova in REAPER (VST3 e AU) sulla
 # voce di prova (RESTAURO_VOCE, se no ascolto/voce-prova.wav) con Target -6 dB; poi confronta i render di REAPER con quello della riga di comando.
-# Va lanciato dal Terminale (fuori dal sandbox di Claude):  bash "RESTAURO/tests/daw/prova-mac.sh"
+# Va lanciato dal Terminale (non da un ambiente isolato):  bash "RESTAURO/tests/daw/prova-mac.sh"
 # Copyright (C) 2026 Feliciano Chiriaco - AGPL-3.0-only
 set -euo pipefail
 cd "$(dirname "$0")/../.."

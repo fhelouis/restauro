@@ -103,8 +103,8 @@ const isOwner = e => crypto.createHash('sha256').update(normalize(e)).digest('he
 function loadLicense(dir) {
   try {
     const j = JSON.parse(fs.readFileSync(licenseFile(dir), 'utf8')), owner = isOwner(j.email);
-    return { email: normalize(j.email), licensed: j.licensed === true || owner, label: typeof j.label === 'string' ? j.label : '', owner };
-  } catch (e) { return { email: '', licensed: false, label: '', owner: false }; }
+    return { email: normalize(j.email), licensed: j.licensed === true || owner, label: typeof j.label === 'string' ? j.label : '', owner, checked: Date.parse(j.checked) || 0 };
+  } catch (e) { return { email: '', licensed: false, label: '', owner: false, checked: 0 }; }
 }
 function saveLicense(dir, l) {
   try {
@@ -117,9 +117,22 @@ function saveLicense(dir, l) {
 }
 // { email, licensed, label, owner, reply }: reply false = il server non ha risposto. Con raw si controlla quell'email anche se
 // c'e' gia' un sostegno salvato ("Check" in Informazioni); senza, l'email dell'account.
-async function supporter(dir, raw, { version, fetch = globalThis.fetch, timeoutMs = 4000 } = {}) {
+// Senza raw (all'avvio): chi ha gia' la scritta passa subito e si ricontrolla in sottofondo, al massimo ogni 12 ore; per gli altri si aspetta
+// waitMs. Ogni risposta positiva arrivata dopo vale lo stesso e viene passata a onUpdate (che chiude la finestra di sostegno).
+const RECHECK_MS = 12 * 3600e3;
+async function supporter(dir, raw, { version, fetch, timeoutMs, waitMs = 4000, onUpdate = () => {} } = {}) {
+  if (raw) return checkSupporter(dir, raw, { version, fetch, timeoutMs: timeoutMs || 10000 });
+  const cur = loadLicense(dir), known = cur.licensed && !!cur.label;
+  if (cur.owner || (known && Math.abs(Date.now() - cur.checked) < RECHECK_MS)) return { ...cur, reply: true };
+  const ask = checkSupporter(dir, '', { version, fetch, timeoutMs: timeoutMs || 30000 });
+  const later = () => { ask.then(r => { if (r.found) onUpdate(r); }).catch(() => {}); return { ...cur, reply: known }; };
+  if (known) return later();
+  let t; const late = new Promise(r => { t = setTimeout(r, waitMs, null); });
+  const r = await Promise.race([ask, late]); clearTimeout(t);
+  return r || later();
+}
+async function checkSupporter(dir, raw, { version, fetch = globalThis.fetch, timeoutMs = 10000 } = {}) {
   const cur = loadLicense(dir);
-  if (!raw && (cur.owner || (cur.licensed && cur.label))) return { ...cur, reply: true };
   const email = normalize(raw || (cur.licensed && cur.email) || load(dir).email);
   if (!validEmail(email)) return { ...cur, reply: true };
   if (isOwner(email)) return { ...saveLicense(dir, { email, licensed: true, label: '', owner: true }), reply: true };
@@ -132,7 +145,8 @@ async function supporter(dir, raw, { version, fetch = globalThis.fetch, timeoutM
   } catch (e) {} finally { clearTimeout(t); }
   if (!j || typeof j !== 'object') return { ...cur, reply: false };
   if (!(j.ok && (j.donor || (Array.isArray(j.products) && j.products.includes('restauro'))))) return { ...cur, reply: true, found: false };
-  return { ...saveLicense(dir, { email, licensed: true, label: String(j.label || '').replace(/[^A-Za-z0-9 ,-]/g, '').slice(0, 90), owner: false }), reply: true, found: true };
+  const label = String(j.label || '').replace(/[^A-Za-z0-9 ,-]/g, '').slice(0, 90) || (cur.email === email ? cur.label : '');
+  return { ...saveLicense(dir, { email, licensed: true, label, owner: false }), reply: true, found: true };
 }
 
 module.exports = { licenseFile, isOwner, loadLicense, saveLicense, supporter, DEFAULT_URL, registerUrl, normalize, validEmail, sharedDir, accountFile, load, save, newDeviceId, ensureDevice,

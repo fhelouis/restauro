@@ -1,6 +1,6 @@
 #!/bin/bash
 # FCP RESTAURO: compila, installa i plugin nel Mac, li fa validare da macOS (auval) e crea gli installer .pkg.
-# Va lanciato dal Terminale (fuori dal sandbox di Claude):  bash "RESTAURO/installer/installa-e-prova.sh"
+# Va lanciato dal Terminale (non da un ambiente isolato):  bash "RESTAURO/installer/installa-e-prova.sh"
 set -euo pipefail
 cd "$(dirname "$0")/.."
 make plugins plugin-test

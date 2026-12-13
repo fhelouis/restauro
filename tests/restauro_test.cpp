@@ -67,10 +67,10 @@ static std::vector<float> fakeVoice(double secs, unsigned seed, double level = 0
     }
     return x;
 }
-// voce vera asciutta (se c'e': RESTAURO_VOICE o la voce di GEDEM nella cartella di lavoro), altrimenti quella finta
+// voce vera asciutta (se c'e': RESTAURO_VOICE), altrimenti quella finta
 static std::vector<float> realVoice(double secs, double offset = 30) {
     const char* env = std::getenv("RESTAURO_VOICE");
-    const std::string path = env ? env : "../_LAVORO/GEDEM-album/claude-mix/ref/17marzo-m1-voce.wav";
+    const std::string path = env ? env : "voce.wav";
     WavData w;
     std::string err;
     if (!readWav(path, w, err) || w.sampleRate != FS || w.frames() < size_t((secs + offset) * FS)) return {};

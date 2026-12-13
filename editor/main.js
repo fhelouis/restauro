@@ -132,7 +132,7 @@ ipcMain.handle('rs-account-set', async (e, email, lang) => {
 });
 // finestra di sostegno: una volta per ogni avvio dell'app, anche con piu' finestre; mai nella prova automatica
 let nagShown = false;
-ipcMain.handle('rs-supporter', (e, email) => account.supporter(sharedDir(), email, { version: accountVersion(), fetch: netFetch, timeoutMs: email ? 10000 : 4000 }));
+ipcMain.handle('rs-supporter', (e, email) => account.supporter(sharedDir(), email, { version: accountVersion(), fetch: netFetch, onUpdate: sup => { for (const w of BrowserWindow.getAllWindows()) toUI({ type: 'supporter', sup }, w); } }));
 ipcMain.handle('rs-nag', () => { if (nagShown || SELFTEST) return false; return nagShown = true; });
 function registerAtStart() {
   adoptOtherEmail();

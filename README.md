@@ -121,7 +121,7 @@ build/restauro assist IN.wav [OUT.wav] [--intent auto|dialogue|vocals|music|arch
 build/restauro params | presets
 ```
 
-Le prove del motore usano una voce vera se c'e' (`RESTAURO_VOICE`, oppure la voce di GEDEM in `_LAVORO`), altrimenti
+Le prove del motore usano una voce vera se c'e' (`RESTAURO_VOICE`, un WAV a 48 kHz), altrimenti
 una voce sintetica. Il modello YAMNet si cerca in `RESTAURO_MODEL`, accanto al programma, in `../models`, nelle
 Resources del plugin e nelle cartelle dati di RESTAURO e PRECISION.
 
@@ -243,7 +243,7 @@ Unica sorgente `presets.json` (21 preset in 5 gruppi: Dialogue, Vocals, Music, A
 - `plugin/` AU (API C) e VST3 (SDK di PRECISION), nucleo comune `RestauroCore`, email obbligatoria (`Account`, condivisa
   con PRECISION e Factory)
 - `ui/` pannello sull'impianto di NAVATA, in ardesia, rame e verderame; prova nel browser: configurazione `restauro-ui` in
-  `.claude/launch.json` (audio e assistente finti)
+  `launch.json` (audio e assistente finti)
 - `installer/` pkg Mac, setup Windows (NSIS), tar.gz Linux, link di Drive (`drive-links.json`)
 
 ## Rilascio

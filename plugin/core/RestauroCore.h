@@ -23,7 +23,7 @@
 
 namespace restauro {
 
-constexpr const char* kRestauroVersion = "1.4.1";
+constexpr const char* kRestauroVersion = "1.4.2";
 
 class Yamnet;
 class Spectrum;

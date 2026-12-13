@@ -68,6 +68,7 @@ function onEvent(ev, id) {
     case 'hello': { const first = !Object.keys(PARAMS).length; for (const p of ev.params || []) PARAMS[p.id] = p; if (first) buildModList(); return; }
     case 'menu': onMenu(ev); return;
     case 'account': if (ev.valid === false) emailGate('The server did not accept your email: please enter it again.'); return;
+    case 'supporter': if (ev.sup) onSupporter(ev.sup); return;
     case 'host': onHost(ev); return;
   }
   if (!d) return;
@@ -798,6 +799,11 @@ const donate = amount => API.openUrl('https://www.paypal.com/cgi-bin/webscr?cmd=
   + (SUP && SUP.email ? '&custom=' + encodeURIComponent(SUP.email) : '') + '&notify_url=' + encodeURIComponent('https://script.google.com/macros/s/AKfycbzcNs9qtD67_cmCjNOPdhsZIZLbBZHByu_RTJFM9QLEScBsRMWdf1kpXIr1FefgTRA/exec?ipn=1'));
 const supText = () => SUP && SUP.owner ? T('★ Licensed to the author', "★ Licenza dell'autore") : SUP && SUP.licensed ? '♥ ' + (SUP.label || T('Supporter — thank you!', 'Sostenitore — grazie!'))
   : T('✓ Free · works completely (8-second wait at each start)', '✓ Gratuito · funziona completamente (attesa di 8 secondi a ogni avvio)');
+// risposta del server arrivata dopo l'apertura (account.js, onUpdate): vale lo stesso, la finestra di sostegno si chiude
+function onSupporter(sup) {
+  SUP = sup; document.querySelectorAll('.ovl.nag').forEach(o => o.remove());
+  const s = document.querySelector('#aS'); if (s) s.textContent = supText();
+}
 async function support() {
   if (!API || PLUGIN || !API.supporter) return;
   SUP = await API.supporter();
@@ -805,7 +811,7 @@ async function support() {
   const o = el('div', 'ovl keep nag'), p = el('div', 'panel'); p.style.maxWidth = '560px';
   p.innerHTML = `<h2><img src="r.svg" alt="">${T('Thank you for using RESTAURO', 'Grazie per usare RESTAURO')}</h2>
     <p>${T('RESTAURO is free and open source (AGPL-3.0). If it helps your work, support it with a donation to MID SIDE APS, the association that funds Feliciano Chiriaco Plugins.', "RESTAURO è libero e open source (AGPL-3.0). Se ti aiuta nel lavoro, sostienilo con una donazione a MID SIDE APS, l'associazione che finanzia Feliciano Chiriaco Plugins.")}</p>
-    <p><b>${T(`Suggested donation: ${PRICE} €.`, `Donazione suggerita: ${PRICE} €.`)}</b> ${T(`All FCP software (VIXER, FLUID, PRECISION, RESTAURO and the others): ${PRICE_ALL} € in all.`, `Tutti i software FCP (VIXER, FLUID, PRECISION, RESTAURO e gli altri): ${PRICE_ALL} € in tutto.`)}</p>
+    <p><b>${T(`Suggested donation: ${PRICE} €.`, `Donazione suggerita: ${PRICE} €.`)}</b> ${T(`All FCP software (VIXER, FLUID, PRECISION, RESTAURO and the others): ${PRICE_ALL} € in a single donation.`, `Tutti i software FCP (VIXER, FLUID, PRECISION, RESTAURO e gli altri): ${PRICE_ALL} € con una sola donazione.`)}</p>
     <p>${T("RESTAURO works completely. If you haven't donated, this window only asks you to wait 8 seconds each time you open the app.", "RESTAURO funziona completamente. Se non hai donato, questa finestra ti chiede solo di aspettare 8 secondi ogni volta che apri l'app.")}</p>
     <div class="acts"><button class="assist" id="nD">♥ ${PRICE} € · RESTAURO</button><button class="tb" id="nA">♥ ${PRICE_ALL} € · ${T('ALL FCP', 'TUTTO FCP')}</button><button class="tb" id="nO">${T('ANOTHER AMOUNT', 'ALTRO IMPORTO')}</button><button class="tb" id="nGo" disabled>${NAG_S}</button></div>
     <p class="nfoot">${T(`With a donation of at least ${PRICE} € (same email you enter in the information window) this window no longer appears.`, `Con una donazione di almeno ${PRICE} € (con la stessa email che inserisci in Informazioni) questa finestra non compare più.`)} <a id="nL">${T('Already donated?', 'Hai già donato?')}</a></p>`;
@@ -814,7 +820,7 @@ async function support() {
   const go = p.querySelector('#nGo'); let n = NAG_S;
   p.querySelector('#nD').onclick = () => donate(PRICE); p.querySelector('#nA').onclick = () => donate(PRICE_ALL); p.querySelector('#nO').onclick = () => donate();
   p.querySelector('#nL').onclick = () => { o.remove(); about(); }; go.onclick = () => o.remove();
-  const t = setInterval(() => { if (--n > 0) { go.textContent = n; return; } clearInterval(t); go.disabled = false; go.textContent = T('CONTINUE', 'CONTINUA'); go.focus(); }, 1000);
+  const t = setInterval(() => { if (!o.isConnected) return clearInterval(t); if (--n > 0) { go.textContent = n; return; } clearInterval(t); go.disabled = false; go.textContent = T('CONTINUE', 'CONTINUA'); go.focus(); }, 1000);
 }
 async function about() {
   closeOvl();
