@@ -101,7 +101,7 @@ and at https://www.gnu.org/licenses/agpl-3.0.html.
 You may use it for any purpose, also for commercial releases, without time limits and without
 blocked features. If you modify it and distribute it (or offer it over a network), you must
 release your changes under the same license and keep the credits to Feliciano Chiriaco Plugins.
-Donations are voluntary (10 €, every FCP software 30 €, to the association MID SIDE APS) and
+Donations are voluntary (20 €, every FCP software 30 €, to the association MID SIDE APS) and
 unlock nothing: they support the development and hide the support window.
 Third-party components keep their own licenses (texts inside the plug-in, Contents/Resources):
 VST3 SDK by Steinberg (MIT), YAMNet sound recognition model by Google (Apache 2.0),
@@ -131,7 +131,7 @@ License versione 3 (AGPL-3.0-only). Testo completo: LICENSE.txt nella cartella d
 Puoi usarlo per qualsiasi scopo, anche per uscite commerciali, senza limiti di tempo e senza
 funzioni bloccate. Se lo modifichi e lo distribuisci (o lo offri in rete), devi rilasciare le
 modifiche con la stessa licenza e mantenere i crediti a Feliciano Chiriaco Plugins.
-Le donazioni sono libere (10 €, tutti i software FCP 30 €, all'associazione MID SIDE APS) e non
+Le donazioni sono libere (20 €, tutti i software FCP 30 €, all'associazione MID SIDE APS) e non
 sbloccano niente: sostengono lo sviluppo e nascondono la finestra di sostegno.
 I componenti di terzi mantengono le loro licenze (testi dentro il plugin, Contents/Resources):
 VST3 SDK di Steinberg (MIT), modello YAMNet di Google per il riconoscimento dei suoni (Apache 2.0),
