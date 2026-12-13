@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<!-- FCP RESTAURO · EDITOR - Copyright (C) 2026 Feliciano Chiriaco - AGPL-3.0-only -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'">
+<title>FCP RESTAURO</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header id="top">
+    <div class="brand" id="brand">
+      <img src="r.svg" alt="">
+      <div><b>RESTAURO</b><span>FCP · AUDIO RESTORATION</span></div>
+    </div>
+    <div class="file">
+      <button class="tb" id="bOpen">OPEN</button>
+      <div class="fname" id="fname">No file</div>
+    </div>
+    <div class="transport">
+      <button class="tr" id="bStart"><svg viewBox="0 0 16 16"><path d="M3 3v10M13 3L6 8l7 5z"/></svg></button>
+      <button class="tr play" id="bPlay"><svg viewBox="0 0 16 16"><path class="pl" d="M4 2.5l10 5.5-10 5.5z"/><path class="st" d="M4 3h8v10H4z"/></svg></button>
+      <button class="tr" id="bLoop"><svg viewBox="0 0 16 16"><path d="M4 5h7a3 3 0 010 6H5M6 9l-2 2 2 2"/></svg></button>
+      <div class="clock" id="clock">00:00.000</div>
+      <div class="meter" id="meter"><i id="mL"></i><i id="mR"></i></div>
+    </div>
+    <div class="grow"></div>
+    <button class="assist" id="bAssist">
+      <svg viewBox="0 0 20 20"><path d="M10 1l2.2 6.3L18.5 9.5l-6.3 2.2L10 18l-2.2-6.3L1.5 9.5l6.3-2.2z"/></svg>ASSISTANT</button>
+    <button class="tb" id="bExport">EXPORT</button>
+    <button class="tb lang" id="langBtn"><b>EN</b><i>IT</i></button>
+  </header>
+
+  <nav id="tabs" style="display:none"></nav>
+
+  <main id="main">
+    <aside id="side">
+      <div id="sideTabs"><button class="on" data-h="tab.mod">TOOLS</button><button data-h="tab.chain">CHAINS <em id="tabCount"></em></button></div>
+      <div id="modPage">
+        <div class="find" id="findBox"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.2"/><path d="M10.2 10.2L14 14"/></svg><input id="find" type="text" spellcheck="false" placeholder="Find a tool"><button id="findX" style="display:none">×</button></div>
+        <div id="modList"></div>
+      </div>
+      <div id="chainPage" style="display:none">
+        <div class="chTop"><input id="chName" type="text" spellcheck="false" maxlength="40" data-h="ch.name"><button class="tb sm" id="chSave" data-h="ch.save">SAVE</button></div>
+        <div id="chSteps"></div>
+        <select id="chAdd"></select>
+        <button class="assist" id="chRun" data-h="ch.run">RUN THE CHAIN</button>
+        <div class="chBtns"><button class="tb sm" id="chNew" data-h="ch.new">NEW</button><button class="tb sm" id="chHist" data-h="ch.hist">FROM HISTORY</button><button class="tb sm" id="chMany" data-h="ch.many">MANY FILES</button></div>
+        <div id="chLib"></div>
+      </div>
+      <div class="sideHead hist"><b>HISTORY</b>
+        <span class="hbtns"><button class="tb sm" id="bUndo">UNDO</button><button class="tb sm" id="bRedo">REDO</button></span></div>
+      <div id="history"></div>
+    </aside>
+    <section id="display">
+      <canvas id="overview"></canvas>
+      <div id="tools">
+        <div class="seg" id="toolSeg">
+          <button data-tool="time"><svg viewBox="0 0 16 16"><path d="M2 3v10M14 3v10M2 8h12"/></svg></button>
+          <button data-tool="freq"><svg viewBox="0 0 16 16"><path d="M3 2h10M3 14h10M8 2v12"/></svg></button>
+          <button data-tool="rect"><svg viewBox="0 0 16 16"><rect x="2.5" y="3.5" width="11" height="9" rx="1"/></svg></button>
+          <button data-tool="lasso"><svg viewBox="0 0 16 16"><path d="M8 3c4 0 6 1.6 6 3.5S11 10 8 10 2 8.5 2 6.5 4 3 8 3zM5 10c-1 1.5 0 3 2 3"/></svg></button>
+          <button data-tool="brush"><svg viewBox="0 0 16 16"><path d="M13.5 2.5l-6 7M7.5 9.5c-2-1-4 .5-4 2.5 0 1-.6 1.6-1.5 1.8 2.6 1.2 6 .4 5.5-4.3z"/></svg></button>
+        </div>
+        <label class="mini" id="brushBox">SIZE <input type="range" id="brush" min="4" max="60" value="16"></label>
+        <div class="seg small" id="chSeg">
+          <button data-ch="all" class="on">L+R</button><button data-ch="0">L</button><button data-ch="1">R</button>
+        </div>
+        <div class="grow"></div>
+        <div class="seg small" id="scaleSeg">
+          <button data-scale="0">LIN</button><button data-scale="1" class="on">LOG</button><button data-scale="2">MEL</button>
+        </div>
+        <button class="tb sm" id="bMap">PATINA</button>
+        <label class="mini" id="floorBox">DARK <input type="range" id="floor" min="-130" max="-40" value="-100"></label>
+        <label class="mini" id="topBox">LIGHT <input type="range" id="topdb" min="-80" max="0" value="-15"></label>
+        <button class="tb sm" id="bAuto">AUTO</button>
+        <label class="mini" id="waveBox">WAVE <input type="range" id="waveOp" min="0" max="100" value="0"></label>
+        <div class="seg small">
+          <button id="zOut">−</button><button id="zFit">FIT</button><button id="zSel">SEL</button><button id="zIn">+</button>
+        </div>
+      </div>
+      <div id="view">
+        <canvas id="rulerT"></canvas>
+        <canvas id="rulerF"></canvas>
+        <canvas id="lane"></canvas>
+        <canvas id="spec"></canvas>
+        <canvas id="specB"></canvas>
+        <canvas id="cbar"></canvas>
+        <div id="empty">
+          <img src="r.svg" alt="">
+          <h1 id="eTitle"></h1>
+          <p id="eText"></p>
+          <div class="erow"><button class="tb big" id="eOpen">OPEN A FILE</button>
+          <label class="chk" id="autoBox"><input type="checkbox" id="autoClean"> <span id="eAuto"></span></label></div>
+        </div>
+        <div id="busy"><div class="bar"><i id="busyBar"></i></div><span id="busyTxt">Working…</span><button class="tb" id="busyX" style="display:none">STOP</button></div>
+      </div>
+      <div id="status">
+        <span id="stSel">No selection</span>
+        <span class="grow"></span>
+        <span id="stMouse"></span>
+        <span id="stFile"></span>
+      </div>
+    </section>
+  </main>
+  <div id="cards"></div>
+  <div id="drop"><div>Drop to open</div></div>
+  <div id="toast"></div>
+</div>
+<script src="plugin.js"></script>
+<script src="help.js"></script>
+<script src="modules.js"></script>
+<script src="words.js"></script>
+<script src="chains.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

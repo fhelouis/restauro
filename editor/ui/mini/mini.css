@@ -1,0 +1,21 @@
+/* FCP RESTAURO - moduli staccati: finestrelle da 300 px. Le altezze sono in plugin/ui/EditorSize.cpp: cambiarle insieme.
+   Copyright (C) 2026 Feliciano Chiriaco - AGPL-3.0-only */
+#mini { position: absolute; left: 0; top: 0; width: 300px; transform-origin: 0 0; background: linear-gradient(180deg, #2a3033, #1b2022); overflow: hidden; }
+#mini header { height: 30px; display: flex; align-items: center; gap: 8px; padding: 0 10px; border-bottom: 1px solid #000; box-shadow: 0 1px 0 rgba(200,121,74,.25); }
+#logo { width: 17px; height: 17px; cursor: pointer; }
+#name { font: 700 10.5px Arial; letter-spacing: .2em; color: var(--ivory); white-space: nowrap; }
+#info { flex: 1; text-align: right; font: 600 9px Menlo, monospace; color: var(--mist); white-space: nowrap; overflow: hidden; }
+#led { width: 7px; height: 7px; border-radius: 50%; background: #39423f; flex: none; }
+#live { display: block; width: 300px; height: 92px; background: #070a0b; }
+#mini .knobs { display: flex; flex-wrap: wrap; justify-content: center; padding: 4px 6px; }
+#mini .knob { width: 72px; height: 76px; justify-content: center; } #mini .knob svg { width: 42px; height: 42px; }
+#mini .knob .kl { font-size: 7.5px; max-width: 70px; margin-top: 1px; } #mini .knob .kv { font-size: 10px; }
+#mini .choice { height: 33px; padding: 0 8px; } #mini .choice .kl { width: 56px; font-size: 7.5px; } #mini .choice .seg button { height: 22px; font-size: 8.5px; }
+#mini footer { height: 36px; display: flex; align-items: center; gap: 6px; padding: 0 10px; border-top: 1px solid #12171a; }
+.num { cursor: ns-resize; font: 700 7.5px Arial; letter-spacing: .12em; color: var(--mist); padding: 6px 4px; white-space: nowrap; } .num b { font: 600 9.5px Menlo, monospace; letter-spacing: 0; color: var(--cu2); margin-left: 4px; }
+#mini footer button { height: 22px; padding: 0 9px; border: 0; border-radius: 4px; cursor: pointer; font: 700 8.5px Arial; letter-spacing: .12em; color: #c3cac6; background: linear-gradient(#3a4145, #1d2123); box-shadow: inset 0 1px 0 rgba(255,255,255,.08); }
+#delta.on { color: #120a05; background: linear-gradient(#f0b588, #c47a48); } #learn.on { color: #fff; background: #a53a2a; } #learn.ok { color: var(--vg2); }
+#gate { position: absolute; inset: 0; z-index: 9; display: flex; flex-direction: column; justify-content: center; gap: 8px; padding: 14px; background: rgba(10,13,15,.96); font-size: 11px; color: #c3cac6; line-height: 1.35; }
+#gate input { height: 27px; border: 1px solid #39423f; border-radius: 4px; background: #070a0b; color: var(--ivory); padding: 0 8px; font-size: 12px; min-width: 0; flex: 1; } #gate div { display: flex; gap: 6px; } #gate button { border: 0; border-radius: 4px; padding: 0 12px; font: 700 10px Arial; background: linear-gradient(#f0b385, #c8794a); color: #1a0f08; } #gate small { color: #f0a08e; min-height: 12px; }
+
+#helpTip { max-width: 236px; font-size: 11px; padding: 7px 10px 8px; }

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FCP RESTAURO</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- FCP RESTAURO - pannello del restauro audio (plugin). Unita' rack in ardesia con incisioni in rame e verderame:
+     a sinistra l'ASSISTANT (ascolta, capisce, costruisce la catena), a destra lo spettro con quello che si toglie
+     e la catena dei moduli; sotto una pagina per modulo. Seconda unita': RESTAURO SCOPE.
+     Copyright (C) 2026 Feliciano Chiriaco - AGPL-3.0-only -->
+<div id="stage"><div id="rack">
+  <div class="unit" id="u1">
+    <div class="ear left"><i class="screw"></i><i class="screw"></i></div>
+    <div class="ear right"><i class="screw"></i><i class="screw"></i></div>
+    <div class="face">
+      <header>
+        <div class="brand" id="brand"><div class="logo"><img src="symbol.svg" alt=""><b>RESTAURO</b></div><span>FELICIANO CHIRIACO PLUGINS</span></div>
+        <div class="plate" id="presetPlate"><button class="arrow" data-step="-1">&#9664;</button><div class="pname" id="presetName">Init</div><button class="arrow" data-step="1">&#9654;</button></div>
+        <div class="mem" id="mem"></div>
+        <div class="levels" id="levels"></div>
+        <button class="specbtn" id="specBtn"><svg viewBox="0 0 20 14"><path d="M2 12V8M5 12V4M8 12V6M11 12V1M14 12V5M17 12V9"/></svg>SPECTRUM</button>
+        <div class="power" id="sw-active"></div>
+      </header>
+      <section class="display">
+        <div class="left" id="assist">
+          <div class="atitle"><b>ASSISTANT</b><span id="aiTag">AI</span><em id="aState"></em></div>
+          <div class="lbl" id="lblIntent">WHAT IS IT FOR</div>
+          <div class="intents" id="intents"></div>
+          <div class="lbl" id="lblStrength">HOW MUCH</div>
+          <div class="strength" id="strength"></div>
+          <div class="abtns">
+            <button class="abtn listen" id="btnListen"><i></i><span></span><u id="lprog"></u></button>
+            <button class="abtn apply" id="btnApply"><i></i><span></span></button>
+          </div>
+          <div class="amsg" id="amsg"></div>
+        </div>
+        <div class="right">
+          <canvas id="spec"></canvas>
+          <div class="report" id="report"></div>
+          <div class="vtabs" id="vtabs"></div>
+          <div class="chain" id="chain"></div>
+        </div>
+      </section>
+      <nav class="pages" id="pages"></nav>
+      <section class="controls page" data-page="repair" id="pgRepair"></section>
+      <section class="controls page" data-page="hum" id="pgHum"></section>
+      <section class="controls page" data-page="wind" id="pgWind"></section>
+      <section class="controls page" data-page="noise" id="pgNoise"></section>
+      <section class="controls page" data-page="reverb" id="pgReverb"></section>
+      <section class="controls page" data-page="voice" id="pgVoice"></section>
+      <section class="controls page" data-page="tone" id="pgTone"></section>
+      <section class="controls page" data-page="level" id="pgLevel"></section>
+      <section class="controls page" data-page="pause" id="pgPause"></section>
+      <section class="controls page" data-page="output" id="pgOutput"></section>
+      <footer>
+        <span class="maker"><svg class="fcpbadge" viewBox="-2 -2 540 226" aria-label="FCP"><defs><mask id="fcpm" maskUnits="userSpaceOnUse" x="-40" y="-40" width="620" height="300"><rect x="-40" y="-40" width="620" height="300" fill="#fff"/><rect x="-40" y="95" width="620" height="11" fill="#000"/></mask></defs><g mask="url(#fcpm)" fill="none" stroke="currentColor" stroke-width="44"><path d="M22 200V22H140M22 108H120"/><path d="M152.2 42A78 78 0 1 0 152.2 158" transform="translate(168 0)"/><path d="M22 200V22H92A43 43 0 0 1 92 108H22" transform="translate(360 0)"/></g></svg>AUDIO RESTORATION</span>
+        <span id="help">&nbsp;</span>
+        <span class="fright"><button id="deltaBtn" class="tiny delta">&Delta; DELTA</button><button id="ioBtn" class="tiny io"></button><button id="scopeBtn" class="tiny">SCOPE</button><button id="langBtn" class="tiny lang"></button><span id="ver">RESTAURO 1.0</span></span>
+      </footer>
+    </div>
+  </div>
+  <div class="unit" id="u2">
+    <div class="ear left"><i class="screw"></i></div>
+    <div class="ear right"><i class="screw"></i></div>
+    <div class="face">
+      <div class="scctl">
+        <div class="sctitle"><img src="symbol.svg" alt="">RESTAURO<b>SCOPE</b></div>
+        <div id="scopeSel"></div>
+        <div class="srcsel" id="scopeSrc"></div>
+      </div>
+      <div class="screen"><canvas id="scope" width="1868" height="424"></canvas></div>
+    </div>
+  </div>
+</div></div>
+<div id="tip"></div>
+<div id="helpTip"></div>
+<script src="presets-data.js"></script>
+<script src="scope.js"></script>
+<script src="app.js"></script>
+<script src="about.js"></script>
+</body>
+</html>

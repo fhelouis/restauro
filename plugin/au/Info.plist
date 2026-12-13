@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key><string>en</string>
+	<key>CFBundleExecutable</key><string>FCP RESTAURO</string>
+	<key>CFBundleIdentifier</key><string>it.felicianochiriaco.restauro.au</string>
+	<key>CFBundleName</key><string>FCP RESTAURO</string>
+	<key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+	<key>CFBundlePackageType</key><string>BNDL</string>
+	<key>CFBundleSignature</key><string>????</string>
+	<key>CFBundleShortVersionString</key><string>1.4.0</string>
+	<key>CFBundleVersion</key><string>1.4.0</string>
+	<key>LSMinimumSystemVersion</key><string>11.0</string>
+	<key>NSHumanReadableCopyright</key><string>FCP Plugins · Feliciano Chiriaco</string>
+	<key>AudioComponents</key>
+	<array>
+		<dict>
+			<key>type</key><string>aufx</string>
+			<key>subtype</key><string>Rstr</string>
+			<key>manufacturer</key><string>Fcpl</string>
+			<key>name</key><string>FCP Plugins: FCP RESTAURO</string>
+			<key>description</key><string>Audio restoration with AI assistant</string>
+			<key>version</key><integer>66560</integer>
+			<key>factoryFunction</key><string>RestauroAUFactory</string>
+			<key>sandboxSafe</key><true/>
+			<key>tags</key><array><string>Effects</string><string>Restoration</string><string>Stereo</string></array>
+		</dict>
+		<dict>
+			<key>type</key><string>aufx</string>
+			<key>subtype</key><string>RsCp</string>
+			<key>manufacturer</key><string>Fcpl</string>
+			<key>name</key><string>FCP Plugins: FCP RESTAURO Clipping</string>
+			<key>description</key><string>Clipping, one module of FCP RESTAURO</string>
+			<key>version</key><integer>66560</integer>
+			<key>factoryFunction</key><string>RestauroAUFactory</string>
+			<key>sandboxSafe</key><true/>
+			<key>tags</key><array><string>Effects</string><string>Restoration</string><string>Stereo</string></array>
+		</dict>
+		<dict>
+			<key>type</key><string>aufx</string>
+			<key>subtype</key><string>RsCk</string>
+			<key>manufacturer</key><string>Fcpl</string>
+			<key>name</key><string>FCP Plugins: FCP RESTAURO Clicks</string>
+			<key>description</key><string>Clicks, one module of FCP RESTAURO</string>
+			<key>version</key><integer>66560</integer>
+			<key>factoryFunction</key><string>RestauroAUFactory</string>
+			<key>sandboxSafe</key><true/>
+			<key>tags</key><array><string>Effects</string><string>Restoration</string><string>Stereo</string></array>
+		</dict>
+		<dict>
+			<key>type</key><string>aufx</string>
+			<key>subtype</key><string>RsCr</string>
+			<key>manufacturer</key><string>Fcpl</string>
+			<key>name</key><string>FCP Plugins: FCP RESTAURO Crackle</string>
+			<key>description</key><string>Crackle, one module of FCP RESTAURO</string>
+			<key>version</key><integer>66560</integer>
+			<key>factoryFunction</key><string>RestauroAUFactory</string>
+			<key>sandboxSafe</key><true/>
+			<key>tags</key><array><string>Effects</string><string>Restoration</string><string>Stereo</string></array>
+		</dict>
+		<dict>
+			<key>type</key><string>aufx</string>
+			<key>subtype</key><string>RsHm</string>
+			<key>manufacturer</key><string>Fcpl</string>
+			<key>name</key><string>FCP Plugins: FCP RESTAURO Hum</string>
+			<key>description</key><string>Hum, one module of FCP RESTAURO</string>
+			<key>version</key><integer>66560</integer>
+			<key>factoryFunction</key><string>RestauroAUFactory</string>
+			<key>sandboxSafe</key><true/>
+			<key>tags</key><array><string>Effects</string><string>Restoration</string><string>Stereo</string></array>
+		</dict>
+		<dict>
+			<key>type</key><string>aufx</string>
+			<key>subtype</key><string>RsPl</string>
+			<key>manufacturer</key><string>Fcpl</string>
+			<key>name</key><string>FCP Plugins: FCP RESTAURO Plosives</string>
+			<key>description</key><string>Plosives, one module of FCP RESTAURO</string>
+			<key>version</key><integer>66560</integer>
+			<key>factoryFunction</key><string>RestauroAUFactory</string>
+			<key>sandboxSafe</key><true/>
+			<key>tags</key><array><string>Effects</string><string>Restoration</string><string>Stereo</string></array>
+		</dict>
+		<dict>
+			<key>type</key><string>aufx</string>
+			<key>subtype</key><string>RsNs</string>
+			<key>manufacturer</key><string>Fcpl</string>
+			<key>name</key><string>FCP Plugins: FCP RESTAURO Noise</string>
+			<key>description</key><string>Noise, one module of FCP RESTAURO</string>
+			<key>version</key><integer>66560</integer>
+			<key>factoryFunction</key><string>RestauroAUFactory</string>
+			<key>sandboxSafe</key><true/>
+			<key>tags</key><array><string>Effects</string><string>Restoration</string><string>Stereo</string></array>
+		</dict>
+		<dict>
+			<key>type</key><string>aufx</string>
+			<key>subtype</key><string>RsRv</string>
+			<key>manufacturer</key><string>Fcpl</string>
+			<key>name</key><string>FCP Plugins: FCP RESTAURO Less Room</string>
+			<key>description</key><string>Less Room, one module of FCP RESTAURO</string>
+			<key>version</key><integer>66560</integer>
+			<key>factoryFunction</key><string>RestauroAUFactory</string>
+			<key>sandboxSafe</key><true/>
+			<key>tags</key><array><string>Effects</string><string>Restoration</string><string>Stereo</string></array>
+		</dict>
+		<dict>
+			<key>type</key><string>aufx</string>
+			<key>subtype</key><string>RsBr</string>
+			<key>manufacturer</key><string>Fcpl</string>
+			<key>name</key><string>FCP Plugins: FCP RESTAURO Breaths</string>
+			<key>description</key><string>Breaths, one module of FCP RESTAURO</string>
+			<key>version</key><integer>66560</integer>
+			<key>factoryFunction</key><string>RestauroAUFactory</string>
+			<key>sandboxSafe</key><true/>
+			<key>tags</key><array><string>Effects</string><string>Restoration</string><string>Stereo</string></array>
+		</dict>
+		<dict>
+			<key>type</key><string>aufx</string>
+			<key>subtype</key><string>RsEs</string>
+			<key>manufacturer</key><string>Fcpl</string>
+			<key>name</key><string>FCP Plugins: FCP RESTAURO Esses</string>
+			<key>description</key><string>Esses, one module of FCP RESTAURO</string>
+			<key>version</key><integer>66560</integer>
+			<key>factoryFunction</key><string>RestauroAUFactory</string>
+			<key>sandboxSafe</key><true/>
+			<key>tags</key><array><string>Effects</string><string>Restoration</string><string>Stereo</string></array>
+		</dict>
+		<dict>
+			<key>type</key><string>aufx</string>
+			<key>subtype</key><string>RsMo</string>
+			<key>manufacturer</key><string>Fcpl</string>
+			<key>name</key><string>FCP Plugins: FCP RESTAURO Mouth Noise</string>
+			<key>description</key><string>Mouth Noise, one module of FCP RESTAURO</string>
+			<key>version</key><integer>66560</integer>
+			<key>factoryFunction</key><string>RestauroAUFactory</string>
+			<key>sandboxSafe</key><true/>
+			<key>tags</key><array><string>Effects</string><string>Restoration</string><string>Stereo</string></array>
+		</dict>
+		<dict>
+			<key>type</key><string>aufx</string>
+			<key>subtype</key><string>RsTn</string>
+			<key>manufacturer</key><string>Fcpl</string>
+			<key>name</key><string>FCP Plugins: FCP RESTAURO Tone</string>
+			<key>description</key><string>Tone, one module of FCP RESTAURO</string>
+			<key>version</key><integer>66560</integer>
+			<key>factoryFunction</key><string>RestauroAUFactory</string>
+			<key>sandboxSafe</key><true/>
+			<key>tags</key><array><string>Effects</string><string>Restoration</string><string>Stereo</string></array>
+		</dict>
+		<dict>
+			<key>type</key><string>aufx</string>
+			<key>subtype</key><string>RsLv</string>
+			<key>manufacturer</key><string>Fcpl</string>
+			<key>name</key><string>FCP Plugins: FCP RESTAURO Steady Level</string>
+			<key>description</key><string>Steady Level, one module of FCP RESTAURO</string>
+			<key>version</key><integer>66560</integer>
+			<key>factoryFunction</key><string>RestauroAUFactory</string>
+			<key>sandboxSafe</key><true/>
+			<key>tags</key><array><string>Effects</string><string>Restoration</string><string>Stereo</string></array>
+		</dict>
+		<dict>
+			<key>type</key><string>aufx</string>
+			<key>subtype</key><string>RsPs</string>
+			<key>manufacturer</key><string>Fcpl</string>
+			<key>name</key><string>FCP Plugins: FCP RESTAURO Pauses</string>
+			<key>description</key><string>Pauses, one module of FCP RESTAURO</string>
+			<key>version</key><integer>66560</integer>
+			<key>factoryFunction</key><string>RestauroAUFactory</string>
+			<key>sandboxSafe</key><true/>
+			<key>tags</key><array><string>Effects</string><string>Restoration</string><string>Stereo</string></array>
+		</dict>
+		<dict>
+			<key>type</key><string>aufx</string>
+			<key>subtype</key><string>RsWd</string>
+			<key>manufacturer</key><string>Fcpl</string>
+			<key>name</key><string>FCP Plugins: FCP RESTAURO Wind</string>
+			<key>description</key><string>Wind, one module of FCP RESTAURO</string>
+			<key>version</key><integer>66560</integer>
+			<key>factoryFunction</key><string>RestauroAUFactory</string>
+			<key>sandboxSafe</key><true/>
+			<key>tags</key><array><string>Effects</string><string>Restoration</string><string>Stereo</string></array>
+		</dict>
+	</array>
+</dict>
+</plist>

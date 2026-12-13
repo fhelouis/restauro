@@ -1,0 +1,117 @@
+{
+  "name": "fcp-restauro",
+  "productName": "FCP RESTAURO",
+  "version": "1.4.0",
+  "description": "FCP RESTAURO – Feliciano Chiriaco Plugins · audio restoration editor",
+  "author": "Feliciano Chiriaco",
+  "license": "AGPL-3.0-only",
+  "main": "main.js",
+  "build": {
+    "appId": "it.felicianochiriaco.restauro",
+    "productName": "FCP RESTAURO",
+    "electronVersion": "33.4.11",
+    "npmRebuild": false,
+    "afterPack": "scripts/adhoc-sign.js",
+    "files": [
+      "main.js",
+      "preload.js",
+      "account.js",
+      "package.json",
+      "ui/**/*",
+      "!ui/params.json",
+      "!ui/mini/**",
+      "!scripts/**"
+    ],
+    "extraResources": [
+      {
+        "from": "../../PRECISION/models/yamnet.fcpm",
+        "to": "yamnet.fcpm"
+      },
+      {
+        "from": "../../PRECISION/models/yamnet-classes.txt",
+        "to": "yamnet-classes.txt"
+      },
+      {
+        "from": "../../PRECISION/models/LICENSE-APACHE-2.0.txt",
+        "to": "LICENSE-YAMNET.txt"
+      },
+      {
+        "from": "../../PRECISION/models/demucs-vocals.fcpm",
+        "to": "demucs-vocals.fcpm"
+      },
+      {
+        "from": "../../PRECISION/models/LICENSE-MIT-demucs.txt",
+        "to": "LICENSE-DEMUCS-MIT.txt"
+      },
+      {
+        "from": "../LICENSE.txt",
+        "to": "LICENSE.txt"
+      }
+    ],
+    "directories": {
+      "buildResources": "build",
+      "output": "dist"
+    },
+    "mac": {
+      "category": "public.app-category.music",
+      "target": [
+        {
+          "target": "dir"
+        }
+      ],
+      "identity": null,
+      "icon": "build/icon.png",
+      "x64ArchFiles": "Contents/Resources/restaurod",
+      "extraResources": [
+        {
+          "from": "../build/restaurod",
+          "to": "restaurod"
+        }
+      ]
+    },
+    "win": {
+      "target": [
+        {
+          "target": "dir",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png",
+      "extraResources": [
+        {
+          "from": "../build/win-x64/restaurod.exe",
+          "to": "restaurod.exe"
+        },
+        {
+          "from": "build/icon.png",
+          "to": "icon.png"
+        }
+      ]
+    },
+    "linux": {
+      "target": [
+        {
+          "target": "dir",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png",
+      "extraResources": [
+        {
+          "from": "../build/linux-x64/restaurod",
+          "to": "restaurod"
+        },
+        {
+          "from": "build/icon.png",
+          "to": "icon.png"
+        }
+      ],
+      "executableName": "fcp-restauro",
+      "category": "AudioVideo"
+    }
+  }
+}
