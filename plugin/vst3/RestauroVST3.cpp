@@ -250,7 +250,8 @@ public:
         if (r != kResultOk) return r;
         mainInit();
         mainReady_ = true;
-        processContextRequirements.needTransportState().needContinousTimeSamples();  // CAPTURE e IN TRACK seguono la posizione nel progetto
+        processContextRequirements.needTransportState().needContinousTimeSamples()  // CAPTURE e IN TRACK seguono la posizione nel progetto
+            .needTempo().needTimeSignature().needProjectTimeMusic().needBarPositionMusic();  // righello in battute
         addAudioInput(STR16("Input"), SpeakerArr::kStereo);
         addAudioOutput(STR16("Output"), SpeakerArr::kStereo);
         for (const int i : core_.hostParams()) {  // ordine per Ableton Live / Push (banchi da 8), id del motore
@@ -348,8 +349,17 @@ public:
             return kResultOk;
         }
         lastBlock_ = std::max(lastBlock_, int(d.numSamples));
-        if (const ProcessContext* pc = d.processContext) core_.setTransport(true, (pc->state & ProcessContext::kPlaying) != 0, pc->projectTimeSamples);
-        else core_.setTransport(false, false, 0);
+        if (const ProcessContext* pc = d.processContext) {
+            restauro::HostMusic mu;
+            if ((pc->state & ProcessContext::kTempoValid) && pc->tempo > 0 && (pc->state & ProcessContext::kProjectTimeMusicValid)) {
+                mu.tempo = pc->tempo; mu.ppq = pc->projectTimeMusic; mu.hasPos = true;
+            }
+            if (pc->state & ProcessContext::kBarPositionValid) { mu.bar = pc->barPositionMusic; mu.hasBar = true; }
+            if ((pc->state & ProcessContext::kTimeSigValid) && pc->timeSigNumerator > 0 && pc->timeSigDenominator > 0) {
+                mu.num = pc->timeSigNumerator; mu.den = pc->timeSigDenominator; mu.hasSig = true;
+            }
+            core_.setTransport(true, (pc->state & ProcessContext::kPlaying) != 0, pc->projectTimeSamples, mu);
+        } else core_.setTransport(false, false, 0);
         core_.process(in.channelBuffers32, out.channelBuffers32, nch, d.numSamples);
         out.silenceFlags = 0;
         return kResultOk;

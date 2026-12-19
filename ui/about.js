@@ -227,4 +227,30 @@ async function autoSupporter() {
   let nagDue = !(LIC && LIC.licensed);
   if (nagDue) { try { nagDue = !(await B.nagState()); } catch (e) {} }
   if (nagDue && !window.__noNag) await showNag();
+  window.__fcpStartDone = true;
 })();
+
+// ---------------------------------------------------------------- guida a riquadri della prima apertura (guide.js, uguale in tutti i software FCP)
+// parte dopo l'email e la finestra di sostegno; si vede una volta (file guide.json), poi si riapre col ?.
+if (window.FCPGuide) {
+  const t0 = Date.now();
+  FCPGuide.init({
+    accent: 'var(--cu)', lang: () => IT ? 'it' : 'en',
+    load: () => store('guide'), save: v => storeSet('guide', v),
+    busy: () => !!document.querySelector('.ovl') || (!window.__fcpStartDone && Date.now() - t0 < 20000),
+    steps: [
+    { sel: null, t: ['Welcome to RESTAURO', 'Benvenuto in RESTAURO'], x: ['Audio restoration for voice and recordings: noise, clicks, hum, wind, room and more, with an assistant that listens and builds the chain for you. Hover any control: what it does appears in the line at the bottom. The ? button opens this guide again.', 'Restauro audio per voce e registrazioni: rumore, click, ronzio, vento, stanza e altro, con un assistente che ascolta e costruisce la catena per te. Passa sopra un comando: cosa fa compare nella riga in basso. Il pulsante ? riapre questa guida.'] },
+    { sel: '#assist', t: ['The assistant', 'L\'assistente'], x: ['Choose what the recording is for and how much to clean, press LISTEN and play a part in the DAW: the assistant understands the problems. APPLY builds the chain.', 'Scegli a cosa serve la registrazione e quanto pulire, premi LISTEN e suona un pezzo nella DAW: l\'assistente capisce i problemi. APPLY costruisce la catena.'] },
+    { sel: '#spec', t: ['The spectrum', 'Lo spettro'], x: ['What comes in and, in colour, what RESTAURO is taking away.', 'Quello che entra e, a colori, quello che RESTAURO sta togliendo.'] },
+    { sel: '#chain', t: ['The chain', 'La catena'], x: ['The modules in order. Click one to open its page, the dot switches it on and off.', 'I moduli in ordine. Clic su uno per aprire la sua pagina, il punto lo accende e lo spegne.'] },
+    { sel: '#pages', t: ['Pages', 'Pagine'], x: ['One page per module: repair, hum, wind, noise, room, voice.', 'Una pagina per modulo: riparazione, ronzio, vento, rumore, stanza, voce.'] },
+    { sel: '#presetPlate', t: ['Presets', 'Preset'], x: ['Arrows: previous and next preset. Click the name for the list, to save your own and to load the ones by genre.', 'Frecce: preset precedente e successivo. Clic sul nome per l\'elenco, per salvare i tuoi e caricare quelli per genere.'] },
+    { sel: '#mem', t: ['Memories A B C D', 'Memorie A B C D'], x: ['Four settings to compare in a click: choose a letter and change the knobs, then switch letter to hear the difference.', 'Quattro regolazioni da confrontare con un clic: scegli una lettera e cambia le manopole, poi passa a un\'altra lettera per sentire la differenza.'] },
+    { sel: '#levels', t: ['Levels', 'Livelli'], x: ['Input and output peak level in dBFS: yellow from -9, red from 0.', 'Livello di picco in ingresso e in uscita in dBFS: giallo da -9, rosso da 0.'] },
+    { sel: '#sw-active', t: ['On / off', 'Acceso / spento'], x: ['Switches RESTAURO on and off for A/B comparisons. The latency stays the same, so the DAW never jumps.', 'Accende e spegne RESTAURO per i confronti A/B. La latenza resta uguale, la DAW non salta.'] },
+    { sel: 'footer .fright', t: ['Delta, format, scope, language', 'Delta, formato, scope, lingua'], x: ['DELTA lets you hear only what is removed: if you hear words, go gentler. I/O sets the channels, SCOPE shows the second unit, EN / IT changes the language. ? opens this guide.', 'DELTA fa sentire solo quello che si toglie: se senti parole, vai piu\' leggero. I/O sceglie i canali, SCOPE mostra la seconda unita\', EN / IT cambia la lingua. ? riapre questa guida.'] },
+    { sel: '.brand', t: ['About and license', 'Informazioni e licenza'], x: ['Click the RESTAURO logo for version, license and to support the project.', 'Clic sul logo di RESTAURO per la versione, la licenza e per sostenere il progetto.'] }
+    ]
+  });
+  const gb = document.getElementById('guideBtn'); if (gb) gb.onclick = () => FCPGuide.open();
+}

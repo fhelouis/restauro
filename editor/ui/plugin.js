@@ -50,6 +50,8 @@
     },
     host(ev) {
       Object.assign(h, ev); show();
+      // dove comincia la cattura nel progetto e la griglia della DAW (tempo, metro, battute): il righello segue la DAW
+      window.HOSTGRID = ev.timeline && typeof ev.start === 'number' ? Object.assign({ start: ev.start, tempo: 0 }, ev.grid || {}) : null;
       if (ST) { ST.hostT = ev.playing ? ev.t : -1; if (ST.file && !document.querySelector('.ovl')) draw(); }
     }
   };

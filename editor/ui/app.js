@@ -266,7 +266,9 @@ function drawNow() {
     tag($('#spec').getContext('2d'), 'A  ' + nameOf(ST), '#E8A06E'); tag(g, 'B  ' + nameOf(o) + '   (click or X to switch)', '#7FE0CC');
   }
   drawLane(); drawRulers(); drawOverview(); drawCbar();
-  $('#clock').textContent = fmtT(ST.playing ? ST.playT : ST.cursor, true);
+  const ct = ST.playing ? ST.playT : ST.cursor;
+  $('#clock').textContent = HB() ? barBeat(ct) : fmtT(projT(ct), true);
+  $('#clock').title = HB() ? fmtT(projT(ct), true) : '';
 }
 function drawSpec(c, d) {
   const g = fit(c), W = c.clientWidth, H = c.clientHeight, V = d.view, col0 = mapColor(0);
@@ -339,12 +341,51 @@ function drawSel(g, W, H, V) {
   g.restore();
   selPath(g, s); g.strokeStyle = '#7FE0CC'; g.lineWidth = 1.2; g.setLineDash([5, 3]); g.stroke(); g.setLineDash([]); g.lineWidth = 1;
 }
+// Dentro la DAW il righello segue il progetto. HOSTGRID (plugin.js): start = secondo del progetto dove comincia la
+// cattura; con tempo, ppq (semiminime al primo campione), bar (inizio di una battuta), num/den anche le battute della DAW.
+const HG = () => (PLUGIN && window.HOSTGRID) || null;
+const HB = () => { const g = HG(); return g && g.tempo > 0 ? g : null; };
+const projT = t => { const g = HG(); return g ? t + g.start : t; };
+const qnOf = t => { const g = HB(); return g.ppq + t * g.tempo / 60; };  // tempo del documento -> semiminime del progetto
+const tOfQn = q => { const g = HB(); return (q - g.ppq) * 60 / g.tempo; };
+function barBeat(t) {  // "17.2.3": battuta, tempo, sedicesimo, come nella DAW
+  const g = HB(), bq = g.num * 4 / g.den, bu = 4 / g.den, rel = qnOf(t) - g.bar + 1e-7;
+  const k = Math.floor(rel / bq), inBar = rel - k * bq, beat = Math.min(g.num - 1, Math.floor(inBar / bu));
+  const six = Math.min(3, Math.floor((inBar - beat * bu) / (bu / 4)));
+  return `${Math.round(g.bar / bq) + k + 1}.${beat + 1}.${six + 1}`;
+}
+const fmtP = (t, ms) => (HB() ? barBeat(t) + '  ' : '') + fmtT(projT(t), ms);  // posizione nel progetto
+// righello in battute: numeri dove c'e' spazio, poi i tempi e i sedicesimi quando si ingrandisce
+function drawBars(g, W) {
+  const m = HB(), bq = m.num * 4 / m.den, bu = 4 / m.den, px = W / ((ST.t1 - ST.t0) * m.tempo / 60), bar0 = Math.round(m.bar / bq);
+  let every = 1; while (every * bq * px < 46) every *= 2;
+  const beatLab = bu * px >= 46, beatTick = bu * px >= 7, sixTick = bu * px >= 64;
+  const k0 = Math.floor((qnOf(ST.t0) - m.bar) / bq) - 1, k1 = Math.ceil((qnOf(ST.t1) - m.bar) / bq);
+  for (let k = k0; k <= k1; k++) {
+    const qb = m.bar + k * bq, n = bar0 + k + 1, x = tToX(tOfQn(qb));
+    g.fillStyle = '#8A918F'; g.strokeStyle = '#4a5552';
+    if ((((n - 1) % every) + every) % every === 0) { line(g, x, 4, x, 22); g.fillText(String(n), x + 3, 9); } else line(g, x, 15, x, 22);
+    g.strokeStyle = '#39423f'; g.fillStyle = '#5f6866';
+    for (let b = 0; b < m.num && beatTick; b++) {
+      for (let s = 0; s < (sixTick ? 4 : 1); s++) {
+        if (!b && !s) continue;
+        const xb = tToX(tOfQn(qb + b * bu + s * bu / 4));
+        if (xb < 0 || xb > W) continue;
+        line(g, xb, s ? 19 : 16, xb, 22);
+        if (!s && beatLab) g.fillText(n + '.' + (b + 1), xb + 3, 9);
+      }
+    }
+  }
+}
 function niceStep(span, n) { const raw = span / n, p = Math.pow(10, Math.floor(Math.log10(raw))); for (const m of [1, 2, 5, 10]) if (m * p >= raw) return m * p; return 10 * p; }
 function drawRulers() {
   let g = fit($('#rulerT')); const W = $('#rulerT').clientWidth;
   g.font = '10px "SF Mono", Menlo, monospace'; g.fillStyle = '#8A918F'; g.strokeStyle = '#39423f'; g.textBaseline = 'middle';
-  const st = niceStep(ST.t1 - ST.t0, Math.max(3, W / 110));
-  for (let t = Math.ceil(ST.t0 / st) * st; t <= ST.t1; t += st) { const x = tToX(t); line(g, x, 14, x, 22); g.fillText(fmtT(t, st < 1), x + 3, 9); }
+  if (HB()) drawBars(g, W);
+  else {  // minuti e secondi: dentro la DAW quelli del progetto, dove comincia la cattura
+    const st = niceStep(ST.t1 - ST.t0, Math.max(3, W / 110)), off = projT(0);
+    for (let p = Math.ceil((ST.t0 + off) / st) * st; p <= ST.t1 + off; p += st) { const x = tToX(p - off); line(g, x, 14, x, 22); g.fillText(fmtT(p, st < 1), x + 3, 9); }
+  }
   g = fit($('#rulerF')); const H = $('#rulerF').clientHeight; g.font = '10px "SF Mono", Menlo, monospace'; g.fillStyle = '#8A918F'; g.strokeStyle = '#39423f'; g.textAlign = 'right';
   const ticks = G.scale === 1 ? [20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 40000] : (() => { const s = niceStep(fmax(), Math.max(4, H / 45)), a = []; for (let f = 0; f <= fmax(); f += s) a.push(f); return a; })();
   let lastY = 1e9;
@@ -394,7 +435,7 @@ function updateStatus() {
   const s = ST.sel;
   if (!s) { $('#stSel').textContent = ST.file ? T('No selection: tools work on the whole file', 'Nessuna selezione: gli attrezzi lavorano su tutto il file') : T('No file', 'Nessun file'); return; }
   const parts = [];
-  if (s.t1 > s.t0) parts.push(`${fmtT(s.t0, true)} → ${fmtT(s.t1, true)}  (${(s.t1 - s.t0).toFixed(3)} s)`);
+  if (s.t1 > s.t0) parts.push(`${fmtP(s.t0, true)} → ${fmtP(s.t1, true)}  (${(s.t1 - s.t0).toFixed(3)} s)`);
   else parts.push('whole time');
   if (s.shapes && s.shapes.length) parts.push(`${fmtF(s.f0)} – ${fmtF(s.f1)}  (free shape)`);
   else if (s.f1 > s.f0) parts.push(`${fmtF(s.f0)} – ${fmtF(s.f1)}`);
@@ -454,7 +495,7 @@ function setupMouse() {
         const col = clamp(Math.floor((t - VIEW.t0) / (VIEW.t1 - VIEW.t0) * VIEW.cols), 0, VIEW.cols - 1), row = clamp(Math.floor((1 - y / specH()) * VIEW.rows), 0, VIEW.rows - 1);
         db = '  ' + Math.round(dbOf(VIEW.spec[col * VIEW.rows + row])) + ' dB';
       }
-      $('#stMouse').textContent = `${fmtT(t, true)}  ${fmtF(f)}${db}`;
+      $('#stMouse').textContent = `${fmtP(t, true)}  ${fmtF(f)}${db}`;
     }
   });
   window.addEventListener('mouseup', () => {
@@ -924,8 +965,10 @@ async function setup() {
     activate(await newDoc());
     if (window.PLUGINUI) { PLUGINUI.start(); applyLang(); }
     support().catch(() => {});
+    window.__fcpStartDone = true;
     const i = await API.info(); if (i && i.pending) for (const f of [].concat(i.pending)) await load(f);
   } else activate(await newDoc());
+  window.__fcpStartDone = true;
 }
 
 // ---------------------------------------------------------------- dimostrazione nel browser (senza servizio): per disegnare l'interfaccia
@@ -971,4 +1014,29 @@ window.__restauro = {
   summary: () => ({ file: ST.file, dur: ST.dur, hist: ST.hist.steps, cards: [...CARDS.keys()], params: Object.keys(PARAMS).length, view: ST.view && [ST.view.cols, ST.view.rows], files: [...DOCS.values()].map(nameOf), range: [G.floor, G.top] }),
   compare: () => { toggleCompare(); return G.compare; }, switchAB: () => { switchAB(); return nameOf(ST); }, map: k => { G.map = k; setRange(G.floor, G.top); return true; }
 };
+// ---------------------------------------------------------------- guida a riquadri della prima apertura (guide.js, uguale in tutti i software FCP)
+// parte dopo l'email e la finestra di sostegno; si vede una volta (file guide-editor.json), poi si riapre col ?.
+if (window.FCPGuide) {
+  const t0 = Date.now();
+  FCPGuide.init({
+    accent: 'var(--cu, #C8794A)', lang: () => LANG === 'it' ? 'it' : 'en', delay: 1500,
+    load: () => store.get('guide-editor'), save: v => store.set('guide-editor', v),
+    busy: () => !!document.querySelector('.ovl') || (!window.__fcpStartDone && Date.now() - t0 < 20000),
+    steps: [
+      { sel: null, t: ['Welcome to RESTAURO', 'Benvenuto in RESTAURO'],
+        x: ['Restore a recording by looking at it: the spectrum shows every sound, you select what is wrong and clean it with a tool, a chain or the Assistant. Hover any control to read what it does. The ? button opens this guide again.',
+            'Restaura una registrazione guardandola: lo spettro mostra ogni suono, selezioni quello che non va e lo pulisci con uno strumento, una catena o l\'assistente. Passa sopra un comando per leggere cosa fa. Il pulsante ? riapre questa guida.'] },
+      { sel: '.file', t: ['Your file', 'Il tuo file'], x: ['OPEN a file or drop it on the window. In the DAW, CAPTURE takes the track while it plays.', 'OPEN apre un file, oppure trascinalo sulla finestra. Nella DAW, CAPTURE prende la traccia mentre suona.'] },
+      { sel: '.transport', t: ['Listen', 'Ascolta'], x: ['Start, play and loop, with the position and the level. Space plays and stops.', 'Inizio, play e loop, con la posizione e il livello. La barra spaziatrice avvia e ferma.'] },
+      { sel: '#bAssist', t: ['The assistant', 'L\'assistente'], x: ['Write what is wrong in your words (hiss, echo, clicks…) or let it listen and clean everything by itself.', 'Scrivi cosa non va con le tue parole (fruscio, eco, clic…) o lascia che ascolti e pulisca tutto da solo.'] },
+      { sel: '#side', t: ['Tools and chains', 'Strumenti e catene'], x: ['TOOLS: every repair module, with the search. CHAINS: several modules one after the other, saved to use again. Below, HISTORY with undo and redo.', 'TOOLS: tutti i moduli di riparazione, con la ricerca. CHAINS: piu\' moduli uno dopo l\'altro, salvati per riusarli. Sotto, HISTORY con annulla e ripeti.'] },
+      { sel: '#tools', t: ['Selection and view', 'Selezione e vista'], x: ['Select by time, by frequency, a rectangle, a lasso or with the brush; L+R, L or R; the frequency scale, the colours and the zoom.', 'Seleziona per tempo, per frequenza, un rettangolo, un lazo o col pennello; L+R, L o R; la scala delle frequenze, i colori e lo zoom.'] },
+      { sel: '#view', t: ['The spectrum', 'Lo spettro'], x: ['Time from left to right, frequency from bottom to top, brighter = louder. Select the sound to fix, then open a tool: it works only there.', 'Il tempo da sinistra a destra, la frequenza dal basso in alto, piu\' chiaro = piu\' forte. Seleziona il suono da sistemare, poi apri uno strumento: lavora solo li\'.'] },
+      { sel: '#bExport', t: ['Export', 'Esporta'], x: ['Saves the restored file.', 'Salva il file restaurato.'] },
+      { sel: ['#langBtn', '#guideBtn'], t: ['Language and guide', 'Lingua e guida'], x: ['EN / IT changes the language, ? opens this guide.', 'EN / IT cambia la lingua, ? riapre questa guida.'] },
+      { sel: '#brand', t: ['About and license', 'Informazioni e licenza'], x: ['Click the RESTAURO logo for version, license and to support the project.', 'Clic sul logo di RESTAURO per la versione, la licenza e per sostenere il progetto.'] }
+    ]
+  });
+  const gb = document.getElementById('guideBtn'); if (gb) gb.onclick = () => FCPGuide.open();
+}
 setup();

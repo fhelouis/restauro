@@ -388,6 +388,39 @@ int main() {
         check(m < 1e-6 && pk > 0.05, "IN TRACK con partenza da campioni negativi (Logic), anche a progetto riaperto", m);
         h.detachEditor();
     }
+    {   // griglia della DAW: la cattura ricorda tempo, metro e battute del primo campione; l'editor li riceve, il progetto li tiene
+        RestauroCore h("TEST");
+        std::mutex mx; std::string host;
+        h.prepare(48000, 512, 2);
+        h.attachEditor([&](const std::string& j) { std::lock_guard<std::mutex> g(mx); if (j.find("\"type\":\"host\"") != std::string::npos) host = j; });
+        h.handleEditor("{\"cmd\":\"hello\"}");
+        h.handleEditor("{\"cmd\":\"capture\",\"on\":true}");
+        const long long S0 = 480000;  // 10 s a 100 BPM: semiminima 16,667, battuta 4/4 dalla semiminima 16 (battuta 5)
+        auto b = noise(2, 48000, 31);
+        for (int p = 0, k = 0; p < 48000 + 4800; p += 512, ++k) {
+            const bool on = p < 48000;
+            std::vector<float> z(512, 0.f);
+            const float* in[2] = {on ? b[0].data() + p : z.data(), on ? b[1].data() + p : z.data()};
+            float* out[2] = {on ? b[0].data() + p : z.data(), on ? b[1].data() + p : z.data()};
+            restauro::HostMusic mu;
+            mu.tempo = 100; mu.ppq = (S0 + p) / 48000.0 * 100 / 60; mu.hasPos = true;
+            mu.bar = 16; mu.hasBar = true; mu.num = 4; mu.den = 4; mu.hasSig = true;
+            h.setTransport(true, on, on ? S0 + p : S0 + 48000, mu);
+            h.process(in, out, 2, std::min(512, 48000 + 4800 - p));
+            if (k % 8 == 0) std::this_thread::sleep_for(std::chrono::milliseconds(5));
+        }
+        std::this_thread::sleep_for(std::chrono::milliseconds(400));
+        std::string hs; { std::lock_guard<std::mutex> g(mx); hs = host; }
+        check(hs.find("\"start\":10.000000") != std::string::npos && hs.find("\"tempo\":100.000000") != std::string::npos &&
+              hs.find("\"ppq\":16.666666667") != std::string::npos && hs.find("\"bar\":16.000000000") != std::string::npos,
+              "griglia della DAW: la cattura sa dove comincia nel progetto, con tempo e battute");
+        if (hs.find("\"ppq\":16.666666667") == std::string::npos) std::printf("%s\n", hs.c_str());
+        const std::string st = h.saveState();
+        RestauroCore k("TEST");
+        k.loadState(st);
+        check(st.find("\"grid\":{\"tempo\":100.000000") != std::string::npos && k.saveState() == st, "griglia della DAW: resta a progetto riaperto");
+        h.detachEditor();
+    }
     std::printf(fails ? "\n%d prove fallite\n" : "\ntutte le prove passate\n", fails);
     return fails ? 1 : 0;
 }

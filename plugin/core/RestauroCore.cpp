@@ -195,7 +195,7 @@ void RestauroCore::process(const float* const* in, float* const* out, int nch, i
         const bool bypass = locked || hostBypass_.load(std::memory_order_relaxed);
         Spectrum* sp = spec_.load(std::memory_order_acquire);
         if (sp && !locked) {
-            sp->transport(tValid_, tPlay_, tPos_ + done);
+            sp->transport(tValid_, tPlay_, tPos_ + done, tMus_.after(done / fs_));
             if (!hostBypass_.load(std::memory_order_relaxed)) sp->input(ptr_.data(), nch_, len);
         }
         // anche in bypass l'audio passa dal motore (Active forzato a 0): stessa latenza, nessun salto nella DAW

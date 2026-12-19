@@ -11,11 +11,11 @@ VST_BUNDLE:= $(PLUG_OUT)/FCP RESTAURO.vst3
 PLUG_CXX  := $(CXX) $(ARCHS) $(MINOS) -O2 -std=c++17 -fvisibility=hidden -Iengine/include
 PLUG_FW   := -framework AudioToolbox -framework AudioUnit -framework CoreAudio -framework CoreFoundation -framework Cocoa -framework WebKit -framework Accelerate
 # editor con lo spettro e moduli staccati, dentro Resources/ui/editor (params.json serve solo alle prove nel browser)
-ED_FILES  := $(addprefix editor/ui/,index.html style.css app.js modules.js help.js words.js chains.js plugin.js r.svg)
+ED_FILES  := $(addprefix editor/ui/,index.html style.css guide.js app.js modules.js help.js words.js chains.js plugin.js r.svg)
 MINI_FILES:= $(addprefix editor/ui/mini/,index.html mini.css mini.js)
-UI_FILES  := ui/index.html ui/style.css ui/app.js ui/about.js ui/scope.js ui/presets-data.js ui/logo-engraved.svg ui/logo.svg ui/symbol.svg
+UI_FILES  := ui/index.html ui/style.css ui/guide.js ui/app.js ui/about.js ui/scope.js ui/presets-data.js ui/logo-engraved.svg ui/logo.svg ui/symbol.svg
 CORE_SRC  := plugin/core/RestauroCore.cpp plugin/core/Account.cpp plugin/core/Spectrum.cpp editor/service/EditService.cpp
-CORE_HDR  := plugin/core/RestauroCore.h plugin/core/Account.h plugin/core/Spectrum.h editor/service/EditService.h plugin/ui/WebEditor.h $(ENGINE_HDR)
+CORE_HDR  := plugin/core/RestauroCore.h plugin/core/Account.h plugin/core/Spectrum.h plugin/core/HostMusic.h editor/service/EditService.h plugin/ui/WebEditor.h $(ENGINE_HDR)
 
 SDK_SRC := \
   $(VST3SDK)/base/source/baseiids.cpp $(VST3SDK)/base/source/fbuffer.cpp $(VST3SDK)/base/source/fdebug.cpp \

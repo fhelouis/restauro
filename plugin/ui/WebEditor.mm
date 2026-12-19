@@ -39,7 +39,7 @@ static NSString* const kMessagesUrl = @"https://felicianochiriaco.it/factory/mes
 // File condivisi dalle istanze del plugin: ~/Library/Application Support/FCP RESTAURO/<nome>.json
 static NSString* storePath(NSString* name) {
     if (![name isEqualToString:@"lang"] && ![name isEqualToString:@"license"] && ![name isEqualToString:@"presets"] &&
-        ![name isEqualToString:@"msgseen"] && ![name isEqualToString:@"editor"] && ![name isEqualToString:@"chains"]) return nil;
+        ![name isEqualToString:@"msgseen"] && ![name isEqualToString:@"guide"] && ![name isEqualToString:@"guide-editor"] && ![name isEqualToString:@"editor"] && ![name isEqualToString:@"chains"]) return nil;
     // stessa cartella di account.json (FCP_RESTAURO_DIR nelle prove)
     NSString* dir = [NSString stringWithUTF8String:restauro::account::dir().c_str()];
     if (!dir.length) return nil;

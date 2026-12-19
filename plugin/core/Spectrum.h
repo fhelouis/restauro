@@ -15,6 +15,7 @@
 #include <vector>
 
 #include "../../editor/service/EditService.h"
+#include "HostMusic.h"
 #include "restauro/Json.h"
 
 namespace restauro {
@@ -25,7 +26,7 @@ public:
     ~Spectrum();
 
     // ---- thread audio (mai blocchi ne' allocazioni)
-    void transport(bool valid, bool playing, long long pos) { tValid_ = valid; tPlay_ = playing; tPos_ = pos; }
+    void transport(bool valid, bool playing, long long pos, const HostMusic& m = HostMusic()) { tValid_ = valid; tPlay_ = playing; tPos_ = pos; tMus_ = m; }
     void input(float* const* ch, int nch, int n);   // registra, poi mette il documento al posto della traccia
     void output(float* const* ch, int nch, int n);  // ascolto dall'editor (play, PREVIEW)
 
@@ -65,6 +66,7 @@ private:
     // trasporto della DAW (scritto e letto dal thread audio) e copie per l'interfaccia
     bool tValid_ = false, tPlay_ = false;
     long long tPos_ = 0;
+    HostMusic tMus_;
     std::atomic<bool> hValid_{false}, hPlay_{false};
     std::atomic<long long> hPos_{0};
     std::atomic<unsigned> blocks_{0};
@@ -78,11 +80,15 @@ private:
     std::atomic<size_t> ringW_{0}, ringR_{0};
     long long expect_ = 0;
     std::atomic<long long> recStart_{kNoPos};
+    HostMusic recMus_;  // la griglia della DAW al primo campione registrato (scritta dal thread audio prima di rec_)
     std::vector<std::vector<float>> take_;
 
     // documento al posto della traccia
     std::atomic<bool> inTrack_{true};
     std::atomic<long long> start_{kNoPos};
+    std::mutex gridMx_;
+    HostMusic grid_;  // griglia della cattura in uso: va all'editor (righello) e nel progetto
+    std::string gridJson();
     std::atomic<Doc*> pending_{nullptr}, trash_{nullptr};
     Doc* cur_ = nullptr;  // solo thread audio
     double mix_ = 0;

@@ -548,7 +548,19 @@ OSStatus Render(void* p, AudioUnitRenderActionFlags* flags, const AudioTimeStamp
     Boolean playing = false, changed = false, cycling = false;
     Float64 pos = 0, c0 = 0, c1 = 0;
     const bool tr = s->host.transportStateProc && s->host.transportStateProc(s->host.hostUserData, &playing, &changed, &pos, &cycling, &c0, &c1) == noErr;
-    s->core.setTransport(tr, playing, (long long)std::llround(pos));
+    restauro::HostMusic mu;  // tempo, metro e battute: il righello dello SPETTRO segue la griglia della DAW
+    Float64 beat = 0, bpm = 0;
+    if (tr && s->host.beatAndTempoProc && s->host.beatAndTempoProc(s->host.hostUserData, &beat, &bpm) == noErr && bpm > 0) {
+        mu.tempo = bpm; mu.ppq = beat; mu.hasPos = true;
+    }
+    UInt32 toBeat = 0, den = 0;
+    Float32 num = 0;
+    Float64 down = 0;
+    if (mu.hasPos && s->host.musicalTimeLocationProc &&
+        s->host.musicalTimeLocationProc(s->host.hostUserData, &toBeat, &num, &den, &down) == noErr && num > 0 && den > 0) {
+        mu.num = int(num + 0.5f); mu.den = int(den); mu.hasSig = true; mu.bar = down; mu.hasBar = true;
+    }
+    s->core.setTransport(tr, playing, (long long)std::llround(pos), mu);
     s->core.process(inp, outp, int(nch), int(n));
     *flags &= ~kAudioUnitRenderAction_OutputIsSilence;
 

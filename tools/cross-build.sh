@@ -36,7 +36,7 @@ SDK_COMMON=(
   public.sdk/source/vst/utility/stringconvert.cpp
 )
 [[ -f $VST3SDK/pluginterfaces/base/funknownimpl.cpp ]] && SDK_COMMON+=(pluginterfaces/base/funknownimpl.cpp)
-UI_FILES=(ui/index.html ui/style.css ui/app.js ui/about.js ui/scope.js ui/presets-data.js ui/logo-engraved.svg ui/logo.svg ui/symbol.svg)
+UI_FILES=(ui/index.html ui/style.css ui/guide.js ui/app.js ui/about.js ui/scope.js ui/presets-data.js ui/logo-engraved.svg ui/logo.svg ui/symbol.svg)
 
 # compila in parallelo (JOBS alla volta): righe "sorgente<TAB>oggetto<TAB>opzioni"; si ferma al primo errore
 compile_one() {
@@ -119,7 +119,7 @@ build_one() {
   fi
   cp $UI_FILES "$B/Contents/Resources/ui/"
   mkdir -p "$B/Contents/Resources/ui/editor/mini"
-  cp editor/ui/{index.html,style.css,app.js,modules.js,help.js,words.js,chains.js,plugin.js,r.svg} "$B/Contents/Resources/ui/editor/"
+  cp editor/ui/{index.html,style.css,guide.js,app.js,modules.js,help.js,words.js,chains.js,plugin.js,r.svg} "$B/Contents/Resources/ui/editor/"
   cp editor/ui/mini/{index.html,mini.css,mini.js} "$B/Contents/Resources/ui/editor/mini/"
   cp $VST3SDK/LICENSE.txt "$B/Contents/Resources/LICENSE-VST3SDK.txt"
   cp LICENSE.txt "$B/Contents/Resources/LICENSE.txt"

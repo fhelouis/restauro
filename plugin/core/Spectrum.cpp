@@ -60,6 +60,7 @@ void Spectrum::input(float* const* ch, int nch, int n) {
             if (!rec) {
                 rec = true;
                 recStart_.store(tValid_ ? tPos_ : kNoPos);
+                recMus_ = tValid_ ? tMus_ : HostMusic();
                 rec_.store(true);
             }
             const size_t w = ringW_.load(std::memory_order_relaxed), r = ringR_.load(std::memory_order_acquire);
@@ -168,6 +169,7 @@ void Spectrum::finish() {
         return;
     }
     start_.store(recStart_.load());
+    { std::lock_guard<std::mutex> g(gridMx_); grid_ = recMus_; }
     missing_.store(false);
     inTrack_.store(true);
     svc_->setAudio(std::move(take_), fs_.load(), "Captured track", start_.load() == kNoPos ? -1 : double(start_.load()) / fs_.load());
@@ -203,19 +205,32 @@ void Spectrum::tick() {
     emitHost(false);
 }
 
+// griglia della cattura: tempo, posizione in semiminime al primo campione, una battuta, metro. null se la DAW non li da'
+std::string Spectrum::gridJson() {
+    HostMusic m;
+    { std::lock_guard<std::mutex> g(gridMx_); m = grid_; }
+    if (!m.valid()) return "null";
+    char b[200];
+    std::snprintf(b, sizeof b, "{\"tempo\":%.6f,\"ppq\":%.9f,\"bar\":%.9f,\"num\":%d,\"den\":%d}", m.tempo, m.ppq, m.hasBar ? m.bar : 0.0,
+                  m.hasSig ? m.num : 4, m.hasSig ? m.den : 4);
+    return b;
+}
+
 void Spectrum::emitHost(bool force) {
     const double rate = fs_.load();
     const long long st = start_.load();
     const bool play = hPlay_.load() && idle_ < 10;
-    char b[400];
+    char b[400], at[40] = "null";  // start: secondo del progetto dove comincia la cattura (il righello dell'editor)
+    if (st != kNoPos) std::snprintf(at, sizeof at, "%.6f", double(st) / rate);
     std::snprintf(b, sizeof b,
-                  "{\"type\":\"host\",\"armed\":%s,\"recording\":%s,\"seconds\":%.1f,\"inTrack\":%s,\"timeline\":%s,\"playing\":%s,\"t\":%.3f,\"missing\":%s,\"rate\":%s}",
+                  "{\"type\":\"host\",\"armed\":%s,\"recording\":%s,\"seconds\":%.1f,\"inTrack\":%s,\"timeline\":%s,\"playing\":%s,\"t\":%.3f,\"missing\":%s,\"rate\":%s,\"start\":%s,\"grid\":",
                   armed_.load() || rec_.load() ? "true" : "false", rec_.load() ? "true" : "false", recordedSeconds(), inTrack_.load() ? "true" : "false",
                   st != kNoPos ? "true" : "false", play ? "true" : "false", st != kNoPos && play ? double(hPos_.load() - st) / rate : -1.0,
-                  missing_.load() ? "true" : "false", svc_->sampleRate() == rate ? "true" : "false");
-    if (!force && hostSent_ == b) return;
-    hostSent_ = b;
-    emit(b);
+                  missing_.load() ? "true" : "false", svc_->sampleRate() == rate ? "true" : "false", at);
+    const std::string s = std::string(b) + gridJson() + "}";
+    if (!force && hostSent_ == s) return;
+    hostSent_ = s;
+    emit(s);
 }
 
 void Spectrum::handle(const std::string& json, bool unlocked) {
@@ -255,8 +270,8 @@ std::string Spectrum::saveState() {
     }
     char b[120], at[40] = "null";  // null: registrata senza posizione nel progetto
     if (start_.load() != kNoPos) std::snprintf(at, sizeof at, "%lld", start_.load());
-    std::snprintf(b, sizeof b, "\",\"start\":%s,\"inTrack\":%s}", at, inTrack_.load() ? "true" : "false");
-    return "{\"file\":\"" + file_ + b;
+    std::snprintf(b, sizeof b, "\",\"start\":%s,\"inTrack\":%s,\"grid\":", at, inTrack_.load() ? "true" : "false");
+    return "{\"file\":\"" + file_ + b + gridJson() + "}";
 }
 
 void Spectrum::loadState(const JsonValue& v) {
@@ -267,6 +282,18 @@ void Spectrum::loadState(const JsonValue& v) {
     const JsonValue* at = v.get("start");
     start_.store(at && at->type == JsonValue::Number ? (long long)at->num : kNoPos);
     inTrack_.store(v.boolean("inTrack", true));
+    {
+        HostMusic m;  // progetti salvati prima della griglia: niente, il righello resta in minuti e secondi
+        const JsonValue* gr = v.get("grid");
+        auto num = [&](const char* k, double d) { const JsonValue* x = gr->get(k); return x && x->type == JsonValue::Number ? x->num : d; };
+        if (gr && gr->type == JsonValue::Object && num("tempo", 0) > 0) {
+            m.tempo = num("tempo", 0); m.ppq = num("ppq", 0); m.bar = num("bar", 0);
+            m.num = std::max(1, int(num("num", 4))); m.den = std::max(1, int(num("den", 4)));
+            m.hasPos = m.hasBar = m.hasSig = true;
+        }
+        std::lock_guard<std::mutex> g(gridMx_);
+        grid_ = m;
+    }
     if (name == file_ && svc_->revision() == fileRev_) return;  // e' gia' quello aperto: la cronologia resta
     WavData w;
     std::string err;

@@ -18,12 +18,13 @@
 #include <thread>
 #include <vector>
 
+#include "HostMusic.h"
 #include "restauro/Assistant.h"
 #include "restauro/Restauro.h"
 
 namespace restauro {
 
-constexpr const char* kRestauroVersion = "1.4.2";
+constexpr const char* kRestauroVersion = "1.4.3";
 
 class Yamnet;
 class Spectrum;
@@ -54,8 +55,11 @@ public:
     int module() const { return module_; }
     const std::vector<int>& hostParams() const { return host_; }  // i parametri mostrati alla DAW, nel suo ordine
     bool hasParam(int i) const { return i >= 0 && i < kNumParams && has_[i]; }
-    // posizione della DAW all'inizio del prossimo process (thread audio); valid falso se la DAW non la da'
-    void setTransport(bool valid, bool playing, long long samplePos) { tValid_ = valid; tPlay_ = playing; tPos_ = samplePos; }
+    // posizione della DAW all'inizio del prossimo process (thread audio); valid falso se la DAW non la da'.
+    // music: tempo, metro e battute (il righello dello SPETTRO segue la griglia della DAW)
+    void setTransport(bool valid, bool playing, long long samplePos, const HostMusic& music = HostMusic()) {
+        tValid_ = valid; tPlay_ = playing; tPos_ = samplePos; tMus_ = music;
+    }
     // Ordine in cui la DAW elenca i parametri (Ableton Live e Push: banchi da 8). Banco 1: uscita e i tre moduli piu'
     // usati; poi riparazione, ronzio, voce, i dettagli.
     static int hostOrder(int k) {
@@ -119,6 +123,7 @@ private:
     bool has_[kNumParams] = {};
     bool tValid_ = false, tPlay_ = false;
     long long tPos_ = 0;
+    HostMusic tMus_;
     std::mutex specMx_;
     std::unique_ptr<Spectrum> specOwner_;
     std::atomic<Spectrum*> spec_{nullptr};

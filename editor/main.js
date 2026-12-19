@@ -102,7 +102,7 @@ ipcMain.handle('rs-settings-save', (e, data) => {
 });
 const sharedDir = () => account.sharedDir(app.getPath('appData'));
 // file comuni con i plugin (stessa cartella di account.json): lingua e catene
-const storeFile = n => ['lang', 'chains'].includes(n) ? path.join(sharedDir(), n + '.json') : null;
+const storeFile = n => ['lang', 'chains', 'guide-editor'].includes(n) ? path.join(sharedDir(), n + '.json') : null;
 ipcMain.handle('rs-store-get', (e, n) => { try { return fs.readFileSync(storeFile(n), 'utf8'); } catch (x) { return null; } });
 ipcMain.handle('rs-store-set', (e, n, text) => { try { const f = storeFile(n); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f + '.tmp', String(text)); fs.renameSync(f + '.tmp', f); return true; } catch (x) { return false; } });
 // MANY FILES: nome libero accanto all'originale, senza coprire niente

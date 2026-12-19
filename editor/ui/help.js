@@ -124,7 +124,7 @@ const HELP = {
   "bStart": ["Back to the start (Home).", "Torna all'inizio (Home)."],
   "bPlay": ["Play and stop (Space). With a selection, plays only that.", "Play e stop (Spazio). Con una selezione, suona solo quella."],
   "bLoop": ["Repeats the selection (L).", "Ripete la selezione (L)."],
-  "clock": ["Where you are, in minutes and seconds.", "Dove sei, in minuti e secondi."],
+  "clock": ["Where you are, in minutes and seconds. Inside the DAW: the project time, and bar.beat.sixteenth when the DAW gives the tempo.", "Dove sei, in minuti e secondi. Dentro la DAW: il tempo del progetto, e battuta.movimento.sedicesimo quando la DAW dà il tempo."],
   "meter": ["Left and right level.", "Livello di sinistra e destra."],
   "bAssist": ["Tell it what you hear or let it listen: it finds the problems, builds the chain and cleans the track.", "Scrivigli cosa senti o lascialo ascoltare: trova i problemi, costruisce la catena e pulisce la traccia."],
   "bExport": ["Saves a new WAV file. Your original is never touched.", "Salva un file WAV nuovo. L'originale non viene mai toccato."],
